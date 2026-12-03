@@ -38,13 +38,13 @@ These are the points a proposal would have to settle.
 
 ## 4. Work needed, by project
 
-| Work | Owner | What it involves |
-|---|---|---|
-| A. Specification and schema | CSL project | Settle the gaps above, write the specification text, add test cases to the shared CSL test suite, release 1.1 |
-| B. Citation engines | Each engine's maintainers | Implement the new rules in citeproc-js (Zotero), Pandoc's citeproc, citeproc-rs, citeproc-ruby, citeproc-py and citation.js. Each is a separate codebase |
-| C. Zotero data and apps | Zotero team | A short-name field for organization creators in the data model, sync, web library, mobile apps and import and export. BibLaTeX already has an equivalent field, `shortauthor`, which gives a ready mapping |
-| D. Official styles | CSL style maintainers | Update APA and Chicago. The style repository currently holds one version of each style, so 1.1 styles need a way to coexist with 1.0 styles until apps catch up |
-| E. Other apps | Their vendors | Mendeley, Paperpile, Papers and others pick it up only when they update their engine |
+| Work                        | Owner                     | What it involves                                                                                                                                                                                           |
+| --------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A. Specification and schema | CSL project               | Settle the gaps above, write the specification text, add test cases to the shared CSL test suite, release 1.1                                                                                              |
+| B. Citation engines         | Each engine's maintainers | Implement the new rules in citeproc-js (Zotero), Pandoc's citeproc, citeproc-rs, citeproc-ruby, citeproc-py and citation.js. Each is a separate codebase                                                   |
+| C. Zotero data and apps     | Zotero team               | A short-name field for organization creators in the data model, sync, web library, mobile apps and import and export. BibLaTeX already has an equivalent field, `shortauthor`, which gives a ready mapping |
+| D. Official styles          | CSL style maintainers     | Update APA and Chicago. The style repository currently holds one version of each style, so 1.1 styles need a way to coexist with 1.0 styles until apps catch up                                            |
+| E. Other apps               | Their vendors             | Mendeley, Paperpile, Papers and others pick it up only when they update their engine                                                                                                                       |
 
 ## 5. Effort and likelihood
 
