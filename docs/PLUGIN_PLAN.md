@@ -1,6 +1,6 @@
 # ZotAcronym plugin build plan
 
-Status: plan, 3 December 2026. Nothing is built yet.
+Status: 3 December 2026. The plugin skeleton is in place and the Phase 0 feasibility test has passed. See [PHASE0_RESULTS.md](PHASE0_RESULTS.md). The feature itself is not built yet.
 
 ## 1. Goal
 
@@ -34,7 +34,7 @@ I read the current Zotero source (main branch, 3 December 2026) to check the des
 4. **The Document Preferences dialog has a natural slot.** Its "Advanced options" area already holds the "automatic journal abbreviations" checkbox. Ours goes beside it using the same markup and CSS classes, which is what gives it Zotero's light and dark styling without extra work.
 5. **Official plugin APIs exist for the rest of the UI.** `Zotero.ItemPaneManager.registerInfoRow` adds an editable row to the item pane and supports the position "after creators". `Zotero.PreferencePanes.register` adds a pane to Zotero's settings.
 
-**Not verified yet.** I wrote a test that runs Zotero's engine with a patched APA style, but this session blocked it from executing downloaded code. So points 2 and 3 are confirmed by reading the code, not by running it. That test becomes Phase 0 below.
+**Confirmed by running it.** Phase 0 tested points 1 to 3 inside Zotero 10.0.8 with a prototype of the engine adapter. The results and the design changes they led to are in [PHASE0_RESULTS.md](PHASE0_RESULTS.md). This plan already includes those changes. Points 4 and 5 are interface work for Phase 3. They still rest on reading the source, apart from the settings pane, which the plugin skeleton already registers.
 
 ## 4. Architecture
 
@@ -76,7 +76,7 @@ zotacronym/
 
 ### 4.1 Data layer
 
-- **Where the acronym lives.** A line in the item's Extra field, for example `Author Acronym: World Health Organization = WHO`. Extra already syncs across devices and group libraries, and Zotero embeds it in the document's citation data, so a collaborator who has the plugin sees the acronym even for items missing from their library. (The embedding is the last thing Phase 0 confirms.)
+- **Where the acronym lives.** A line in the item's Extra field, for example `Author Acronym: World Health Organization = WHO`. Extra already syncs across devices and group libraries, and Zotero embeds it in the document's citation data, so a collaborator who has the plugin sees the acronym even for items missing from their library. Phase 0 confirmed this.
 - **Users never type that line.** They use the item pane row described in 4.4. The plugin writes the line for them.
 - **Library index.** At startup the plugin builds an in-memory list of organization to acronym from the library, and keeps it current through Zotero's change notifications. This powers "apply WHO to the 14 other items by this author" and warns about conflicts, such as two different acronyms for one organization.
 - **No new database tables and no private sync data.** Everything is a normal item field.
@@ -91,13 +91,18 @@ This is the part that makes citations change. It wraps three functions on `Zoter
 | `setDocPrefs` (runs the Document Preferences dialog)                     | Passes the checkbox state in and out, and asks Zotero to refresh every citation when it changes.                                                                                                 |
 | `_updateCitations` (formats citations)                                   | Before formatting, works out which cited item introduces each acronym. If that changed, marks the affected citations for refresh.                                                                |
 
-**First mention logic.** APA's rule is per organization, not per source. If a document cites two WHO reports, only the very first WHO citation shows the full name. The engine tracks first and later citations per source only. So the plugin walks the citations in document order, finds the first cited item for each organization, and flags that item as the "introducer". The style variant then shows the long form only when the item is the introducer and it is that item's first citation. Chicago author-date needs none of this, since it uses the acronym everywhere.
+**First mention logic.** APA's rule is per organization, not per source. If a document cites two WHO reports, only the very first WHO citation shows the full name. The engine tracks first and later citations per source only. So the plugin walks the citations in document order and finds the first citation that mentions each organization. Every item by that organization in that citation is flagged as an "introducer", which keeps several works cited together grouped as "(World Health Organization [WHO], 2020, 2021)". The style variant then shows the long form only when the item is an introducer and it is that item's first citation. Chicago author-date needs none of this, since it uses the acronym everywhere.
+
+The flag is set on the engine's private copy of the item, never on the data Zotero stores in the document. The engine does not refresh an older citation by itself when the introduction moves, so the plugin marks the affected citations for refresh.
+
+**Setting values.** The per-document setting is stored as the text "on" or "off". Zotero's older document format drops settings whose value is false, which would make "off" look the same as "never set".
 
 **Document stays portable.** Because the document keeps the standard style ID, a collaborator without the plugin can open and refresh it. They get full names instead of acronyms, and nothing breaks. Acronyms return the next time someone with the plugin refreshes.
 
 ### 4.3 Style variants
 
 - Generated at build time from the pinned official styles. The patch script adds the `<institution>` element to the in-text and bibliography author macros and adds the introducer condition for APA.
+- Each variant comes with a small settings entry for forms the style file cannot express safely. Chicago's bibliography form, "WHO (World Health Organization)", is supplied this way. Written into the style, the parentheses also appeared around organizations that have no acronym.
 - Loaded from the plugin's own files and held in memory. They are never installed into the user's style list, so there are no confusing duplicate "APA" entries.
 - They use a citeproc-js extension, so they are not valid standard CSL and cannot be submitted to the official style repository. The supplementary CSL plan covers what would make that possible.
 - Golden tests pin the expected output for each style across single organization, two organizations, person plus organization, organization with no acronym, repeated citations, and multi-source citations.
@@ -123,7 +128,7 @@ All UI uses Zotero's own widgets, classes and CSS variables. No hard-coded colou
 
 ## 6. Phases
 
-**Phase 0. Feasibility test.** Run Zotero's engine in a script with a hand-patched APA style and confirm the following. This decides the engine design before we build around it.
+**Phase 0. Feasibility test. Done, all points confirmed.** Run Zotero's engine with a hand-patched APA style and confirm the following. This decides the engine design before we build around it. The tests live in `test/feasibility/` and run with `npm test`.
 
 - The `<institution>` element works in a standard style with Zotero's organization names.
 - Lists that mix people and organizations still format correctly.
@@ -132,7 +137,9 @@ All UI uses Zotero's own widgets, classes and CSS variables. No hard-coded colou
 - The Extra line reaches the document's embedded citation data.
 - A custom per-document setting survives a save and reopen in Word and in Google Docs.
 
-Fallback if the `<institution>` route misbehaves: the plugin substitutes the name in the data it hands the engine, and the variants shrink to small punctuation changes. The other layers stay the same.
+The last point was confirmed for both of Zotero's document formats and through a simulated document session. It still needs a manual check in real Word and Google Docs, which this test environment cannot run.
+
+The fallback design was not needed.
 
 **Phase 1. Scaffold and data layer.** Repository from the template, CI, Extra parsing, acronym store, library index, unit tests.
 
@@ -161,17 +168,18 @@ Fallback if the `<institution>` route misbehaves: the plugin substitutes the nam
 | Zotero changes the internal functions we wrap                 | One adapter file, feature detection, fail-safe fallback, tests against beta, conservative version range |
 | Official styles are restructured and our patch stops applying | Pinned inputs, patch script fails loudly, golden tests                                                  |
 | Collaborators without the plugin                              | Document keeps the standard style, so they see full names and nothing breaks. Documented clearly        |
-| Engine extension behaves differently than the code suggests   | Phase 0 runs before anything else, with a defined fallback                                              |
+| Engine extension behaves differently than the code suggests   | Retired. Phase 0 confirmed the behaviour, and its tests keep checking it on new Zotero versions         |
 | Zotero web library, mobile apps and ZoteroBib                 | Out of reach for a desktop plugin. They show full names                                                 |
 
 ## 9. Known limits for version 1
 
 - Organizations only.
+- An item with several organization authors is introduced as a whole. If one of them was already introduced earlier, it is spelled out again beside the new one, for example "(Centers for Disease Control and Prevention [CDC] & World Health Organization [WHO], 2018)".
 - Acronym introduced by Zotero in the citation. If you would rather introduce an acronym yourself in running text, a per-organization "already introduced" override is a candidate for version 1.1.
 - APA's narrative form, "World Health Organization (WHO, 2020)", depends on how Zotero exposes narrative citations. To be checked in Phase 2.
 
 ## 10. Decisions needed from you
 
-1. **Chicago notes behaviour.** Is the proposed default in section 1 what you want? I could not read the Chicago Manual's paywalled text, so the author-date rule comes from university guides to section 13.127, and the notes rule is my proposal.
+1. **Chicago notes behaviour.** Is the proposed default in section 1 what you want? Phase 0 produced real sample output for it, shown in PHASE0_RESULTS.md. I could not read the Chicago Manual's paywalled text, so the author-date rule comes from university guides to section 13.127, and the notes rule is my proposal.
 2. **Checkbox placement.** Beside the journal abbreviation checkbox under "Advanced options" (most native), or always visible under the style list (easier to find).
 3. **Licence.** AGPL-3.0 follows from the template. The name is settled as ZotAcronym.
