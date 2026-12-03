@@ -250,11 +250,13 @@ describe("Phase 0 feasibility", function () {
       await harness.exec("addEditBibliography", doc);
       const bibliography = harness.texts(doc)[2];
       assert.include(bibliography, "World Health Organization. (2020).");
-      assert.include(
+      // Zotero versions differ on a comma before the ampersand here.
+      assert.match(
         bibliography,
-        "Centers for Disease Control and Prevention & World Health Organization. (2018).",
+        /Centers for Disease Control and Prevention,? & World Health Organization\. \(2018\)\./,
       );
       assert.notInclude(bibliography, "WHO");
+      assert.notInclude(bibliography, "CDC");
     });
 
     it("formats for Google Docs as well as Word", async function () {
