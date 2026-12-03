@@ -8,11 +8,11 @@ ZotAcronym is a Zotero plugin that lets a Word or Google Docs document use acron
 
 It launches with APA 7th and Chicago 18th. Other citation styles are added later as extra style variants, without changes to the plugin's core.
 
-| Style | In-text | Reference list |
-|---|---|---|
-| APA 7th | First mention "(World Health Organization [WHO], 2020)", later "(WHO, 2020)" | Full name |
-| Chicago 18th author-date | "(WHO 2020)" every time | "WHO (World Health Organization). 2020." filed under the acronym |
-| Chicago 18th notes | Proposed default: full name plus acronym in the first note, acronym in later notes. Needs your confirmation (see section 10) | Full name |
+| Style                    | In-text                                                                                                                      | Reference list                                                   |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| APA 7th                  | First mention "(World Health Organization [WHO], 2020)", later "(WHO, 2020)"                                                 | Full name                                                        |
+| Chicago 18th author-date | "(WHO 2020)" every time                                                                                                      | "WHO (World Health Organization). 2020." filed under the acronym |
+| Chicago 18th notes       | Proposed default: full name plus acronym in the first note, acronym in later notes. Needs your confirmation (see section 10) | Full name                                                        |
 
 Scope for version 1 is organizations only. Neither style defines acronyms for personal names.
 
@@ -85,11 +85,11 @@ zotacronym/
 
 This is the part that makes citations change. It wraps three functions on `Zotero.Integration.Session`. Each wrapper calls the original, restores it on shutdown, and falls back to Zotero's normal behaviour if anything throws. A plugin bug must never break someone's document.
 
-| Wrapped function | What our wrapper does |
-|---|---|
+| Wrapped function                                                         | What our wrapper does                                                                                                                                                                            |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `setData` (builds the engine when a document opens or its style changes) | If the checkbox is on and we have a variant for the chosen style, build the engine from our variant file and attach the abbreviation provider. The document still records the standard style ID. |
-| `setDocPrefs` (runs the Document Preferences dialog) | Passes the checkbox state in and out, and asks Zotero to refresh every citation when it changes. |
-| `_updateCitations` (formats citations) | Before formatting, works out which cited item introduces each acronym. If that changed, marks the affected citations for refresh. |
+| `setDocPrefs` (runs the Document Preferences dialog)                     | Passes the checkbox state in and out, and asks Zotero to refresh every citation when it changes.                                                                                                 |
+| `_updateCitations` (formats citations)                                   | Before formatting, works out which cited item introduces each acronym. If that changed, marks the affected citations for refresh.                                                                |
 
 **First mention logic.** APA's rule is per organization, not per source. If a document cites two WHO reports, only the very first WHO citation shows the full name. The engine tracks first and later citations per source only. So the plugin walks the citations in document order, finds the first cited item for each organization, and flags that item as the "introducer". The style variant then shows the long form only when the item is the introducer and it is that item's first citation. Chicago author-date needs none of this, since it uses the acronym everywhere.
 
@@ -124,6 +124,7 @@ All UI uses Zotero's own widgets, classes and CSS variables. No hard-coded colou
 ## 6. Phases
 
 **Phase 0. Feasibility test.** Run Zotero's engine in a script with a hand-patched APA style and confirm the following. This decides the engine design before we build around it.
+
 - The `<institution>` element works in a standard style with Zotero's organization names.
 - Lists that mix people and organizations still format correctly.
 - Sorting and year suffixes (2020a, 2020b) are unchanged for APA and follow the acronym for Chicago.
@@ -155,13 +156,13 @@ Fallback if the `<institution>` route misbehaves: the plugin substitutes the nam
 
 ## 8. Risks
 
-| Risk | Mitigation |
-|---|---|
-| Zotero changes the internal functions we wrap | One adapter file, feature detection, fail-safe fallback, tests against beta, conservative version range |
-| Official styles are restructured and our patch stops applying | Pinned inputs, patch script fails loudly, golden tests |
-| Collaborators without the plugin | Document keeps the standard style, so they see full names and nothing breaks. Documented clearly |
-| Engine extension behaves differently than the code suggests | Phase 0 runs before anything else, with a defined fallback |
-| Zotero web library, mobile apps and ZoteroBib | Out of reach for a desktop plugin. They show full names |
+| Risk                                                          | Mitigation                                                                                              |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Zotero changes the internal functions we wrap                 | One adapter file, feature detection, fail-safe fallback, tests against beta, conservative version range |
+| Official styles are restructured and our patch stops applying | Pinned inputs, patch script fails loudly, golden tests                                                  |
+| Collaborators without the plugin                              | Document keeps the standard style, so they see full names and nothing breaks. Documented clearly        |
+| Engine extension behaves differently than the code suggests   | Phase 0 runs before anything else, with a defined fallback                                              |
+| Zotero web library, mobile apps and ZoteroBib                 | Out of reach for a desktop plugin. They show full names                                                 |
 
 ## 9. Known limits for version 1
 
