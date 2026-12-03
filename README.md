@@ -6,9 +6,10 @@ For example, in APA 7 the first citation reads "(World Health Organization [WHO]
 
 ## Status
 
-Early development. The repository currently holds the plans and the plugin skeleton. It does not change citations yet.
+Early development. The repository holds the plans, the plugin skeleton and a passing feasibility test with a prototype of the citation logic. The installable plugin does not change citations yet.
 
 - [Plugin build plan](docs/PLUGIN_PLAN.md)
+- [Feasibility test results](docs/PHASE0_RESULTS.md)
 - [What CSL would need for this to work everywhere](docs/CSL_ASSESSMENT.md)
 
 ## Requirements
@@ -44,10 +45,16 @@ Check formatting and lint rules.
 npm run lint:check
 ```
 
-Run the tests inside Zotero.
+Run the tests inside Zotero. This uses the Zotero binary from `.env`.
 
 ```bash
 npm test
+```
+
+On Linux without a display, run them under a virtual one.
+
+```bash
+xvfb-run -a npm test
 ```
 
 ### Layout
@@ -56,7 +63,7 @@ npm test
 | -------- | -------------------------------------------------------------------------------------------------------- |
 | `addon/` | Static plugin files: manifest, bootstrap entry point, default preferences, locale strings, settings pane |
 | `src/`   | TypeScript source. `hooks.ts` holds the lifecycle, `ui/` the interface code                              |
-| `test/`  | Tests that run inside Zotero                                                                             |
+| `test/`  | Tests that run inside Zotero. `test/feasibility/` holds the Phase 0 prototype and its tests              |
 | `docs/`  | Plans and design notes                                                                                   |
 
 ## Licence
