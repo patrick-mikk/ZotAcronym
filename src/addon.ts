@@ -1,4 +1,5 @@
 import { config } from "../package.json";
+import type { DataApi } from "./data";
 import hooks from "./hooks";
 import { createZToolkit } from "./utils/ztoolkit";
 
@@ -17,8 +18,11 @@ class Addon {
   };
   // Lifecycle hooks
   public hooks: typeof hooks;
-  // APIs
-  public api: object;
+  // APIs, for other parts of the plugin and for tests
+  public api: {
+    /** Acronym data layer, set in onStartup. */
+    data?: DataApi;
+  };
 
   constructor() {
     this.data = {
