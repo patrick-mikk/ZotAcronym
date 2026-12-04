@@ -1,30 +1,31 @@
 /**
- * Entry points for the library interface (item pane row and the settings
- * pane's acronym list), so the lifecycle hooks need one call each.
+ * Entry points for the library interface (the item pane's Author Acronyms
+ * section and the settings pane's acronym list), so the lifecycle hooks
+ * need one call each.
  */
 
 import {
-  addItemPaneRowStrings,
-  registerItemPaneRow,
-  removeItemPaneRowStrings,
-  unregisterItemPaneRow,
-} from "./itemPaneRow";
+  addAcronymSectionStrings,
+  registerAcronymSection,
+  removeAcronymSectionStrings,
+  unregisterAcronymSection,
+} from "./acronymSection";
 import { onPrefsPaneLoad } from "./prefsAcronymList";
 
 /** Called from onStartup, after the data layer has started. */
 export function startLibraryUi(): void {
-  registerItemPaneRow();
+  registerAcronymSection();
 }
 
 /** Called from onMainWindowLoad for every main window. */
 export function onLibraryUiWindowLoad(win: Window): void {
-  addItemPaneRowStrings(win);
+  addAcronymSectionStrings(win);
 }
 
 /** Called from onShutdown. */
 export function stopLibraryUi(): void {
-  unregisterItemPaneRow();
-  removeItemPaneRowStrings();
+  unregisterAcronymSection();
+  removeAcronymSectionStrings();
 }
 
 /**
