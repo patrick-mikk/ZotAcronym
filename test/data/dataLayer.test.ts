@@ -335,6 +335,210 @@ describe("data layer", function () {
       assert.match((error as Error)?.message, /Acronym is empty/);
     });
 
+    describe("setForOrganization", function () {
+      let group: Zotero.Group | undefined;
+
+      after(async function () {
+        if (group) {
+          await group.eraseTx();
+        }
+      });
+
+      async function createGroup(): Promise<Zotero.Group> {
+        const created = new Zotero.Group();
+        created.id = Zotero.Utilities.rand(100000, 1000000);
+        created.name = `ZotAcronym test group ${created.id}`;
+        created.description = "";
+        created.editable = true;
+        created.filesEditable = true;
+        created.version = 0;
+        await created.saveTx();
+        return created;
+      }
+
+      it("sets one acronym on every item by the organization", async function () {
+        const name = `${ORG} everywhere`;
+        const other = `${OTHER} everywhere`;
+        const same = await createItem([organization(name)], line(name, "EV"));
+        const different = await createItem(
+          [organization(name)],
+          `DOI: 10.1/d\n${line(name, "XX")}\n${line(other, "OO")}`,
+        );
+        const bare = await createItem([
+          person("Jane", "Doe"),
+          organization(name, "editor"),
+        ]);
+        const otherOnly = await createItem(
+          [organization(other)],
+          line(other, "OO"),
+        );
+        // A person with the name as last name is not the organization.
+        const personItem = await createItem([person("Org", name)]);
+        const trashed = await createItem(
+          [organization(name)],
+          line(name, "TR"),
+        );
+        await Zotero.Items.trashTx([trashed.id]);
+        const note = new Zotero.Item("note");
+        note.setNote(name);
+        await note.saveTx();
+        created.push(note.id);
+
+        assert.equal(
+          await index().setForOrganization(libraryID, name, " EV "),
+          2,
+        );
+        assert.equal(same.getField("extra"), line(name, "EV"));
+        assert.equal(
+          different.getField("extra"),
+          `DOI: 10.1/d\n${line(name, "EV")}\n${line(other, "OO")}`,
+        );
+        assert.equal(bare.getField("extra"), line(name, "EV"));
+        assert.equal(otherOnly.getField("extra"), line(other, "OO"));
+        assert.equal(personItem.getField("extra"), "");
+        assert.equal(trashed.getField("extra"), line(name, "TR"));
+
+        await index().flush();
+        assert.deepEqual(index().getAcronymUsage(libraryID, name), [
+          {
+            acronym: "EV",
+            itemIDs: [same.id, different.id, bare.id].sort((a, b) => a - b),
+          },
+        ]);
+        // Nothing left to change.
+        assert.equal(
+          await index().setForOrganization(libraryID, name, "EV"),
+          0,
+        );
+      });
+
+      it("removes the acronym from every item when cleared", async function () {
+        const name = `${ORG} clear`;
+        const other = `${OTHER} clear`;
+        const a = await createItem([organization(name)], line(name, "CL"));
+        const b = await createItem(
+          [organization(name), organization(other)],
+          `${line(name, "C.L.")}\n${line(other, "OC")}`,
+        );
+        const c = await createItem([organization(name)]);
+        const trashed = await createItem(
+          [organization(name)],
+          line(name, "CL"),
+        );
+        await Zotero.Items.trashTx([trashed.id]);
+
+        assert.equal(
+          await index().setForOrganization(libraryID, name, null),
+          2,
+        );
+        assert.equal(a.getField("extra"), "");
+        assert.equal(b.getField("extra"), line(other, "OC"));
+        assert.equal(c.getField("extra"), "");
+        assert.equal(trashed.getField("extra"), line(name, "CL"));
+        await index().flush();
+        assert.isUndefined(index().getAcronym(libraryID, name));
+        assert.equal(index().getAcronym(libraryID, other), "OC");
+        assert.equal(await index().setForOrganization(libraryID, name, ""), 0);
+      });
+
+      it("leaves other libraries alone", async function () {
+        const name = `${ORG} libraries`;
+        group = await createGroup();
+        const mine = await createItem([organization(name)], line(name, "ML"));
+        const theirs = new Zotero.Item("report");
+        theirs.libraryID = group.libraryID;
+        theirs.setField("title", "Group item");
+        theirs.setCreators([organization(name)] as any);
+        theirs.setField("extra", line(name, "GL"));
+        await theirs.saveTx();
+
+        assert.equal(
+          await index().setForOrganization(libraryID, name, "NEW"),
+          1,
+        );
+        assert.equal(mine.getField("extra"), line(name, "NEW"));
+        assert.equal(theirs.getField("extra"), line(name, "GL"));
+
+        assert.equal(
+          await index().setForOrganization(group.libraryID, name, null),
+          1,
+        );
+        assert.equal(theirs.getField("extra"), "");
+        assert.equal(mine.getField("extra"), line(name, "NEW"));
+      });
+
+      it("refuses invalid acronyms and read-only libraries", async function () {
+        const name = `${ORG} refused`;
+        const item = await createItem([organization(name)], line(name, "RF"));
+        const failure = async (run: () => Promise<unknown>) => {
+          try {
+            await run();
+          } catch (e) {
+            return (e as Error).message;
+          }
+          return "";
+        };
+        assert.match(
+          await failure(() =>
+            index().setForOrganization(libraryID, name, "A=B"),
+          ),
+          /must not contain/,
+        );
+        assert.match(
+          await failure(() =>
+            index().setForOrganization(libraryID, name, "A\nB"),
+          ),
+          /must not contain/,
+        );
+        assert.match(
+          await failure(() => index().setForOrganization(libraryID, " ", "A")),
+          /empty/,
+        );
+        const library = Zotero.Libraries.get(libraryID) as any;
+        const descriptor = Object.getOwnPropertyDescriptor(library, "editable");
+        Object.defineProperty(library, "editable", {
+          configurable: true,
+          get: () => false,
+        });
+        try {
+          assert.match(
+            await failure(() =>
+              index().setForOrganization(libraryID, name, "X"),
+            ),
+            /read-only/,
+          );
+        } finally {
+          if (descriptor) {
+            Object.defineProperty(library, "editable", descriptor);
+          } else {
+            delete library.editable;
+          }
+        }
+        assert.equal(item.getField("extra"), line(name, "RF"));
+      });
+
+      it("writes in one transaction", async function () {
+        const name = `${ORG} transaction`;
+        await createItem([organization(name)]);
+        await createItem([organization(name)]);
+        const executeTransaction = Zotero.DB.executeTransaction;
+        let transactions = 0;
+        Zotero.DB.executeTransaction = function (this: any, ...args: any[]) {
+          transactions++;
+          return executeTransaction.apply(this, args as any);
+        } as any;
+        try {
+          assert.equal(
+            await index().setForOrganization(libraryID, name, "TX"),
+            2,
+          );
+        } finally {
+          Zotero.DB.executeTransaction = executeTransaction;
+        }
+        assert.equal(transactions, 1);
+      });
+    });
+
     it("stops updating once destroyed", async function () {
       const name = `${ORG} destroyed`;
       const Index = index().constructor as typeof AcronymIndex;

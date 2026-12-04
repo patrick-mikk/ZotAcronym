@@ -58,9 +58,12 @@ An organization author is a creator entered in Zotero's single-field mode (one b
 
 - The section lists each organization author by name, in the order of the authors, with its own acronym field next to it. People among the authors are not listed, because only organizations get acronyms.
 - Click the field next to an organization, type the acronym, for example `WHO`, and press Enter or click elsewhere to save it. Escape cancels the edit. Clear the field to remove that organization's acronym.
+- When an organization has no acronym on the item, its empty field shows a suggestion in lighter purple italics. The suggestion is the acronym the organization already has on other items in the library or, if it has none yet, the initials of its name without joining words such as "of", "and" or "de" ("Centers for Disease Control and Prevention" gives CDCP). Press Enter in the empty field to use the suggestion, or type your own. Nothing is saved until you do, and names of one word get no suggestion.
 - The section is hidden while several items are selected, and read-only in libraries you cannot edit.
 
-Acronyms are set per item. To copy an acronym to the other items by the same organization, use the settings pane described below.
+### One acronym per organization in a library
+
+An organization has one acronym in a library. When you set, change or clear an acronym in the section, the change is made on every item in the same library that has that organization as an author, and a small window tells you how many items changed. Items in the trash and items in other libraries (My Library and each group library) are left alone. Acronyms can still differ when Extra lines were imported or typed by hand. The settings pane lists such conflicts, and pressing Enter on an organization's acronym in the section gives all its items that acronym.
 
 ### Where the acronym is stored
 
@@ -90,8 +93,8 @@ Open **Edit > Settings** (on macOS, **Zotero > Settings**) and choose **ZotAcron
 
 - **Documents.** "Use acronyms for organization authors in new documents" sets the default for the checkbox in new documents. It is on when you install the plugin.
 - **Acronyms in My Library.** A table of every organization that has an acronym on at least one item in My Library. "Items" counts the items that have the acronym, "Missing" counts the items by that organization without one. Group libraries are not listed here yet, although the item pane section works in them.
-- **Add acronym to items without one.** Select an organization in the table and click the button, which reads for example "Add “WHO” to 3 items without an acronym". Items that already have an acronym for that organization are left alone.
-- **Conflicting acronyms.** This section appears when one organization has different acronyms on different items, for example WB on some and IBRD on others. Fix it by changing the acronym on the items that differ. The add button uses the acronym found on the most items. Within one document, the plugin uses the acronym of the first cited item that has one for that organization, so a conflict never shows two acronyms in the same document.
+- **Add acronym to items without one.** Select an organization in the table and click the button, which reads for example "Add “WHO” to 3 items without an acronym". Items that already have an acronym for that organization are left alone. Such items appear when you add new items by the organization, since new items do not get an acronym on their own.
+- **Conflicting acronyms.** This section appears when one organization has different acronyms on different items, for example WB on some and IBRD on others, which can happen with imported or hand-written Extra lines. Fix it by opening any item by that organization, entering the acronym you want in its Author Acronyms section and pressing Enter. The add button uses the acronym found on the most items. Within one document, the plugin uses the acronym of the first cited item that has one for that organization, so a conflict never shows two acronyms in the same document.
 
 ## Supported styles
 
