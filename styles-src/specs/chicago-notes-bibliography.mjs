@@ -2,6 +2,7 @@ import {
   AUTHOR_NOTE_NAME,
   AUTHOR_SHORT_NAME,
   NOTE_INTRO,
+  NOTE_INTRODUCER_SCOPE,
   NOTE_LATER,
 } from "./chicago-notes.mjs";
 
@@ -18,6 +19,7 @@ export default {
   upstream: "chicago-notes-bibliography.csl",
   file: "chicago-notes-bibliography.csl",
   usesIntroducer: true,
+  introducerScope: NOTE_INTRODUCER_SCOPE,
   patches: [
     {
       operation: "intro-branches",

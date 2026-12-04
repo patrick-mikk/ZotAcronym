@@ -55,6 +55,10 @@ export const INTRO_VARIABLE = "zotacronym-intro";
  * @property {string} file Output file name in `addon/content/styles/`.
  * @property {boolean} usesIntroducer Whether the variant reads the intro
  *   variable, so the plugin has to work out introducing citations.
+ * @property {"citation" | "first-item"} [introducerScope] Which works of
+ *   the introducing citation show the long form: all works by the
+ *   organization (default, for grouped author-date citations) or only the
+ *   first (for note styles, which print each work separately).
  * @property {string} [bibliographyForm] Template for the engine's
  *   `institution-entire` lookup, with `{short}` and `{long}` placeholders.
  * @property {Array<InsertAfterPatch | IntroBranchesPatch>} patches
@@ -416,6 +420,9 @@ export function manifest(specs) {
     variants[spec.id] = {
       file: spec.file,
       usesIntroducer: spec.usesIntroducer,
+      ...(spec.introducerScope
+        ? { introducerScope: spec.introducerScope }
+        : {}),
       ...(spec.bibliographyForm
         ? { bibliographyForm: spec.bibliographyForm }
         : {}),

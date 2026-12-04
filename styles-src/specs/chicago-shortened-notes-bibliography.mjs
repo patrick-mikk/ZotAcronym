@@ -1,4 +1,9 @@
-import { AUTHOR_SHORT_NAME, NOTE_INTRO, NOTE_LATER } from "./chicago-notes.mjs";
+import {
+  AUTHOR_SHORT_NAME,
+  NOTE_INTRO,
+  NOTE_INTRODUCER_SCOPE,
+  NOTE_LATER,
+} from "./chicago-notes.mjs";
 
 /**
  * Chicago 18 shortened notes and bibliography. Every note, the first
@@ -12,6 +17,7 @@ export default {
   upstream: "chicago-shortened-notes-bibliography.csl",
   file: "chicago-shortened-notes-bibliography.csl",
   usesIntroducer: true,
+  introducerScope: NOTE_INTRODUCER_SCOPE,
   patches: [
     {
       operation: "intro-branches",

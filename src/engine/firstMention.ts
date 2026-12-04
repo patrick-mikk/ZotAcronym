@@ -8,18 +8,27 @@
  * organization inside that citation is an introducer, so several works
  * cited together still collapse into one author group, as in
  * "(World Health Organization [WHO], 2020, 2021)".
+ *
+ * Note styles print each work separately, so there only the first work by
+ * the organization in that citation is an introducer (scope "first-item").
  */
+
+/** Which items of the introducing citation introduce an organization. */
+export type IntroducerScope = "citation" | "first-item";
 
 /**
  * @param citations - The item IDs of each citation, in document order, and
  *   items in citation order
  * @param organizationsOf - The organizations of an item that count, which
  *   means those with an acronym in the document map
+ * @param scope - "citation" (default) flags every item by the organization
+ *   in the introducing citation, "first-item" only the first one
  * @returns the IDs of the items that introduce at least one organization
  */
 export function findIntroducers<ID>(
   citations: readonly (readonly ID[])[],
   organizationsOf: (itemID: ID) => readonly string[],
+  scope: IntroducerScope = "citation",
 ): Set<ID> {
   const introduced = new Set<string>();
   const introducers = new Set<ID>();
@@ -29,10 +38,14 @@ export function findIntroducers<ID>(
     const introducedHere = new Set<string>();
     for (const itemID of itemIDs) {
       for (const organization of organizationsOf(itemID)) {
-        if (!introduced.has(organization)) {
-          introducedHere.add(organization);
-          introducers.add(itemID);
+        if (introduced.has(organization)) {
+          continue;
         }
+        if (scope === "first-item" && introducedHere.has(organization)) {
+          continue;
+        }
+        introducedHere.add(organization);
+        introducers.add(itemID);
       }
     }
     for (const organization of introducedHere) {
