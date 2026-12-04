@@ -1,8 +1,19 @@
 /*
  * The "Author Acronyms" item pane section. The layout follows the label
- * and value rows of Zotero's Info and Attachment Info sections, and
- * colours come only from Zotero's theme variables.
+ * and value rows of Zotero's Info and Attachment Info sections. Purple is
+ * the section's own colour, matching its icon; everything else comes from
+ * Zotero's theme variables.
  */
+
+.zotacronym-acronyms {
+  --zotacronym-purple: #8a3fd1;
+}
+
+@media (prefers-color-scheme: dark) {
+  .zotacronym-acronyms {
+    --zotacronym-purple: #bb8cf2;
+  }
+}
 
 .zotacronym-acronyms {
   display: grid;
@@ -34,4 +45,14 @@
 
 .zotacronym-acronym-row editable-text .input {
   min-width: 0;
+}
+
+.zotacronym-acronym-row editable-text {
+  color: var(--zotacronym-purple);
+  font-weight: 600;
+}
+
+/* The placeholder of an empty field stays in Zotero's usual grey. */
+.zotacronym-acronym-row editable-text .input::placeholder {
+  font-weight: normal;
 }
