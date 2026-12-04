@@ -5,6 +5,16 @@ import { ENTIRE, SHORT } from "./institution.mjs";
  * list entry "WHO (World Health Organization). 2020." filed under the
  * acronym.
  *
+ * Upstream also prints "(Container Title)" after the author of a webpage
+ * that has a short container title and no publisher, as a key to an author
+ * given as an abbreviation (CMOS18 13.127). The variant leaves that alone:
+ * the style cannot tell whether the plugin knows an acronym, so dropping
+ * the key would also change organizations without one. Zotero has no
+ * webpage field for a short container title, so the key only appears when
+ * the user sets one in Extra, and then reads "WHO (World Health
+ * Organization) (World Health Organization)". Such users should remove the
+ * Extra line once the acronym line is there.
+ *
  * @type {import("../lib/patch.mjs").StyleSpec}
  */
 export default {

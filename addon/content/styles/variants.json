@@ -9,6 +9,14 @@
       "file": "chicago-author-date.csl",
       "usesIntroducer": false,
       "bibliographyForm": "{short} ({long})"
+    },
+    "http://www.zotero.org/styles/chicago-notes-bibliography": {
+      "file": "chicago-notes-bibliography.csl",
+      "usesIntroducer": true
+    },
+    "http://www.zotero.org/styles/chicago-shortened-notes-bibliography": {
+      "file": "chicago-shortened-notes-bibliography.csl",
+      "usesIntroducer": true
     }
   }
 }
