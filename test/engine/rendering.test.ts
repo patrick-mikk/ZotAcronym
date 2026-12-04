@@ -381,6 +381,40 @@ describe("engine rendering", function () {
       assert.notInclude(bibliography, "AAA");
       assert.notInclude(bibliography, "(World Health Organization)");
     });
+
+    it("gives a webpage with a short site title one key, with or without an acronym", async function () {
+      const id = doc(this);
+      const site = await createItem(
+        "webpage",
+        "Observatory page",
+        [organization(WHO)],
+        "2024",
+        `Container Title Short: GHO\n${WHO_LINE}`,
+      );
+      site.setField("websiteTitle", "Global Health Observatory");
+      site.setField("url", "https://example.org/gho");
+      await site.saveTx();
+      await harness.createDocument(id, CHICAGO_AUTHOR_DATE, ON);
+      await harness.cite(id, [site]);
+      await harness.exec("addEditBibliography", id);
+      assert.equal(harness.texts(id)[0], "(WHO 2024)");
+      const keyed = harness.texts(id)[1];
+      assert.include(keyed, "WHO (World Health Organization). 2024.");
+      // The site name stays in the source instead of a second key.
+      assert.include(keyed, "Global Health Observatory. https://");
+      assert.notInclude(keyed, "(Global Health Observatory)");
+
+      // Without the acronym line, upstream's own key is kept.
+      await setExtra(site, "Container Title Short: GHO");
+      await harness.exec("refresh", id);
+      assert.equal(harness.texts(id)[0], "(World Health Organization 2024)");
+      const upstream = harness.texts(id)[1];
+      assert.include(
+        upstream,
+        "World Health Organization (Global Health Observatory). 2024.",
+      );
+      assert.notInclude(upstream, "Global Health Observatory. https://");
+    });
   });
 
   describe("organization that is not the author", function () {

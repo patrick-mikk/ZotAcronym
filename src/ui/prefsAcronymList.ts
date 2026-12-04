@@ -25,6 +25,7 @@ import {
 const PREFIX = `zotero-prefpane-${config.addonRef}`;
 const ROOT_ID = PREFIX;
 const TABLE_CONTAINER_ID = `${config.addonRef}-organizations`;
+const TABLE_ID = `${config.addonRef}-organizations-table`;
 /** Wait this long after an item change before reading the library again. */
 const REFRESH_DELAY = 500;
 
@@ -197,7 +198,7 @@ export class AcronymListSection {
     const table = new VirtualizedTableHelper(this.win)
       .setContainerId(TABLE_CONTAINER_ID)
       .setProp({
-        id: `${config.addonRef}-organizations-table`,
+        id: TABLE_ID,
         label: label ?? "",
         columns: [
           { dataKey: "organization", label: organization ?? "", flex: 3 },
@@ -235,6 +236,11 @@ export class AcronymListSection {
         resolve();
       }) as any);
     });
+    // The table's accessible name comes from its label; its description is
+    // the paragraph above it, which explains the columns.
+    this.doc
+      .getElementById(TABLE_ID)
+      ?.setAttribute("aria-describedby", `${PREFIX}-library-description`);
   }
 
   private async render(): Promise<void> {

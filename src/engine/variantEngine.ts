@@ -10,6 +10,7 @@
 
 import { createAbbreviationProvider } from "./abbreviationProvider";
 import { checkFault } from "./faults";
+import { itemOrganizations, type ItemFacts } from "./documentAcronyms";
 import type { Variant } from "./styleVariants";
 
 /** The plugin's per-session view of a document. */
@@ -21,6 +22,11 @@ export interface EngineState {
   introducers: Set<string>;
   /** Item ID (as string) to its last signature, see itemSignature. */
   signatures: Map<string, string>;
+  /**
+   * What was read from each library item, with the key of the item data
+   * it was read from (see libraryItemKey in sessionAdapter.ts).
+   */
+  itemCache: Map<string, { key: string; facts: ItemFacts }>;
   /** First error from a citeproc callback, handled after the update. */
   callbackError?: unknown;
 }
@@ -31,6 +37,7 @@ export function createEngineState(variant: Variant): EngineState {
     acronyms: new Map(),
     introducers: new Set(),
     signatures: new Map(),
+    itemCache: new Map(),
   };
 }
 
@@ -73,6 +80,16 @@ export function createVariantEngine(
         item[variant.introVariable] = "1";
       } else if (item) {
         delete item[variant.introVariable];
+      }
+      const keyVariable = variant.webpageKeyVariable;
+      if (
+        keyVariable &&
+        item?.[keyVariable] &&
+        item.type === "webpage" &&
+        !item.publisher &&
+        itemOrganizations(item).some((name) => state.acronyms.has(name))
+      ) {
+        delete item[keyVariable];
       }
     } catch (error) {
       onError(error);
