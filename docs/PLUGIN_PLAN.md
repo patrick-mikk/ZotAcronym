@@ -1,6 +1,6 @@
 # ZotAcronym plugin build plan
 
-Status: 4 December 2026. Phases 0 to 4 are done: the data layer, the style variants for APA 7 and the three Chicago 18 styles, the engine adapter and the interface are built and tested inside Zotero. See [PHASE0_RESULTS.md](PHASE0_RESULTS.md) for the feasibility results. The release is prepared but not published (Phase 6 below). The notes behaviour is documented in the README as a convention chosen by the plugin, and section 10 still asks for confirmation. Nothing has been checked by hand in Microsoft Word, LibreOffice or Google Docs yet, and the interface has only been viewed on Linux.
+Status: 4 December 2026. Phases 0 to 4 are done: the data layer, the style variants for APA 7 and the three Chicago 18 styles, the engine adapter and the interface are built and tested inside Zotero. See [PHASE0_RESULTS.md](PHASE0_RESULTS.md) for the feasibility results. Phase 5 hardening that can be automated is done too, see [HARDENING_RESULTS.md](HARDENING_RESULTS.md). The release is prepared but not published (Phase 6 below). The notes behaviour is documented in the README as a convention chosen by the plugin, and section 10 still asks for confirmation. Nothing has been checked by hand in Microsoft Word, LibreOffice or Google Docs yet, and the interface has only been viewed on Linux.
 
 ## 1. Goal
 
@@ -83,7 +83,7 @@ zotacronym/
 
 ### 4.2 Engine adapter
 
-This is the part that makes citations change. It wraps three functions on `Zotero.Integration.Session`. Each wrapper calls the original, restores it on shutdown, and falls back to Zotero's normal behaviour if anything throws. A plugin bug must never break someone's document.
+This is the part that makes citations change. It wraps four functions on `Zotero.Integration.Session`. Each wrapper calls the original, restores it on shutdown, and falls back to Zotero's normal behaviour if anything throws. A plugin bug must never break someone's document.
 
 | Wrapped function                                                         | What our wrapper does                                                                                                                                                                            |
 | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
