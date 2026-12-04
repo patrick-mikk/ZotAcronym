@@ -1,3 +1,4 @@
+import { startDataLayer, stopDataLayer } from "./data";
 import { registerPrefsPane, unregisterPrefsPane } from "./ui/prefsPane";
 import { initLocale } from "./utils/locale";
 import { createZToolkit } from "./utils/ztoolkit";
@@ -18,6 +19,9 @@ async function onStartup() {
   ]);
 
   initLocale();
+
+  // The index builds in the background, so startup does not wait for it.
+  addon.api.data = startDataLayer();
 
   await registerPrefsPane();
 
@@ -40,6 +44,8 @@ async function onMainWindowUnload(_win: Window): Promise<void> {
 }
 
 function onShutdown(): void {
+  stopDataLayer(addon.api.data);
+  delete addon.api.data;
   unregisterPrefsPane();
   ztoolkit.unregisterAll();
   addon.data.alive = false;
