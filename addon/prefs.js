@@ -1,0 +1,1 @@
+pref("defaultEnabled", true);
