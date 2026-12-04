@@ -1,0 +1,37 @@
+/*
+ * The "Author Acronyms" item pane section. The layout follows the label
+ * and value rows of Zotero's Info and Attachment Info sections, and
+ * colours come only from Zotero's theme variables.
+ */
+
+.zotacronym-acronyms {
+  display: grid;
+  grid-template-columns: fit-content(60%) 1fr;
+  column-gap: 8px;
+  row-gap: 2px;
+}
+
+.zotacronym-acronym-row {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: span 2;
+}
+
+.zotacronym-organization {
+  margin-top: 2px;
+  text-align: end;
+  color: var(--fill-secondary);
+  overflow-wrap: anywhere;
+}
+
+[zoteroUIDensity="comfortable"] .zotacronym-organization {
+  margin-top: 3px;
+}
+
+.zotacronym-acronym-row editable-text {
+  min-width: 0;
+}
+
+.zotacronym-acronym-row editable-text .input {
+  min-width: 0;
+}
