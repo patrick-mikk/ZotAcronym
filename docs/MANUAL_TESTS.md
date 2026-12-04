@@ -50,7 +50,7 @@ Switch the theme in Zotero Settings > General > Appearance and Language > Color 
 - [ ] Select items A and B together. The section is not shown.
 - [ ] Select item E. There is no "Author Acronyms" section and no "[A]" button in the side bar.
 - [ ] On item D, type `W=B` into the field next to World Bank and press Enter. A small window titled "Author acronym not saved" says that an acronym cannot contain “=”. Nothing is saved, and the field is empty again.
-- [ ] **Suggestions.** Select item D. The empty field next to World Bank shows `WB` in purple italics, lighter than a saved acronym and not bold. In Dark it is still readable. Click into the field and click elsewhere, then press Escape in it. Item D's Extra field stays empty and the suggestion is still shown.
+- [ ] **Suggestions.** Select item D. The empty field next to World Bank shows `WB` in grey italics, unlike a saved acronym in normal text. In Dark it is still readable. Click into the field and click elsewhere, then press Escape in it. Item D's Extra field stays empty and the suggestion is still shown.
 - [ ] Create a report by "Reuters". The field shows the grey "Add acronym…" text, since a one-word name gives no suggestion. Delete the report.
 - [ ] Create another report by World Health Organization, with no acronym. Its field suggests `WHO`. Click into the field and press Enter without typing. `WHO` is saved in its Extra field and shown in bold.
 - [ ] **One acronym in the library.** On item A, change `WHO` to `W.H.O.` and press Enter. A small window says "W.H.O. saved for 4 items by World Health Organization" (A, B, F and the new report). Check item B's Extra field. Change it back to `WHO`.

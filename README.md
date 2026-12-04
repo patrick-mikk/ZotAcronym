@@ -58,7 +58,7 @@ An organization author is a creator entered in Zotero's single-field mode (one b
 
 - The section lists each organization author by name, in the order of the authors, with its own acronym field next to it. People among the authors are not listed, because only organizations get acronyms.
 - Click the field next to an organization, type the acronym, for example `WHO`, and press Enter or click elsewhere to save it. Escape cancels the edit. Clear the field to remove that organization's acronym.
-- When an organization has no acronym on the item, its empty field shows a suggestion in lighter purple italics. The suggestion is the acronym the organization already has on other items in the library or, if it has none yet, the initials of its name without joining words such as "of", "and" or "de" ("Centers for Disease Control and Prevention" gives CDCP). Press Enter in the empty field to use the suggestion, or type your own. Nothing is saved until you do, and names of one word get no suggestion.
+- When an organization has no acronym on the item, its empty field shows a suggestion in grey italics. The suggestion is the acronym the organization already has on other items in the library or, if it has none yet, the initials of its name without joining words such as "of", "and" or "de" ("Centers for Disease Control and Prevention" gives CDCP). Press Enter in the empty field to use the suggestion, or type your own. Nothing is saved until you do, and names of one word get no suggestion.
 - The section is hidden while several items are selected, and read-only in libraries you cannot edit.
 
 ### One acronym per organization in a library
