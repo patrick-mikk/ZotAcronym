@@ -108,7 +108,8 @@ describe("library UI screenshots", function () {
       { name: UNICEF, creatorType: "author" },
     ] as any);
     await multi.saveTx();
-    await createItem([WHO], "", "Global tuberculosis report");
+    // WHO has an acronym elsewhere in the library, so it is suggested.
+    const suggested = await createItem([WHO], "", "Global tuberculosis report");
     await createItem([WB], `Author Acronym: ${WB} = IBRD`, "Annual report");
     await (Zotero as any)[config.addonInstance].api.data.index.flush();
 
@@ -129,6 +130,7 @@ describe("library UI screenshots", function () {
         for (const [name, item] of [
           ["single", single],
           ["multi", multi],
+          ["suggested", suggested],
         ] as const) {
           await main.ZoteroPane.selectItem(item.id);
           const section = await waitFor(() => {
