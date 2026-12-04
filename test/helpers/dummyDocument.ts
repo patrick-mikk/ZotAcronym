@@ -108,6 +108,10 @@ export class DummyApplication {
 /**
  * Runs integration commands against dummy documents, answering Zotero's
  * dialogs from code.
+ *
+ * It replaces Zotero.Integration.displayDialog with a stub. The plugin's
+ * adapter, installed by the running plugin at startup, hooks whatever
+ * displayDialog is current during setDocPrefs, so it sees this stub.
  */
 export class IntegrationHarness {
   applications: Record<string, DummyApplication> = {};
@@ -160,6 +164,13 @@ export class IntegrationHarness {
     this.restore = [];
   }
 
+  /** Create a document with no Zotero data, as a new document is. */
+  createEmptyDocument(docID: string, outputFormat = "rtf") {
+    const application = new DummyApplication(outputFormat);
+    this.applications[docID] = application;
+    return application.doc;
+  }
+
   /** Create a document that already has its preferences set. */
   async createDocument(
     docID: string,
@@ -200,15 +211,32 @@ export class IntegrationHarness {
     await this.exec("addEditCitation", docID);
   }
 
+  /** The session ID stored in a document. */
+  sessionID(docID: string): string | undefined {
+    const match = /session id="([^"]+)"|"sessionID":"([^"]+)"/.exec(
+      this.applications[docID].doc.data,
+    );
+    return match?.[1] || match?.[2];
+  }
+
+  /** Zotero's cached session for a document. */
+  session(docID: string): any {
+    const sessionID = this.sessionID(docID);
+    return sessionID ? Z.Integration.sessions[sessionID] : undefined;
+  }
+
+  /** The document's preferences, as stored in the document. */
+  storedPrefs(docID: string): Record<string, unknown> {
+    return new Z.Integration.DocumentData(this.applications[docID].doc.data)
+      .prefs;
+  }
+
   /**
    * Drop Zotero's cached session for a document, so the next command reads
    * everything back from the document, as on another computer.
    */
   forgetSession(docID: string) {
-    const match = /session id="([^"]+)"|"sessionID":"([^"]+)"/.exec(
-      this.applications[docID].doc.data,
-    );
-    const sessionID = match?.[1] || match?.[2];
+    const sessionID = this.sessionID(docID);
     if (sessionID) {
       delete Z.Integration.sessions[sessionID];
     }
