@@ -4,16 +4,6 @@ All notable changes to ZotAcronym are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
-### Added
-
-- A built-in table of about 4,700 organizations and the acronyms they use, for smart suggestions in the item pane. For example, "United Nations Children's Fund" gives UNICEF and "Organisation for Economic Co-operation and Development" gives OECD. The table comes from Wikidata (CC0) with a few corrections by hand and ships with the plugin, so no lookup goes online.
-- Suggested acronyms in the Author Acronyms section. When an organization has no acronym on the item, its empty field shows a suggestion in grey italics: the acronym the organization already has elsewhere in the library, then a known acronym from the built-in table, or else the initials of its name without joining words such as "of", "and" or "de". Press Enter in the field to use it. Nothing is saved until you do. Screen readers announce the suggestion as the field's description.
-
-### Changed
-
-- One acronym per organization in a library. Setting, changing or clearing an acronym in the Author Acronyms section now changes every item in the same library by that organization, in one step, and a small window says how many items changed. Items in the trash and in other libraries are left alone. Pressing Enter on an unchanged acronym settles a conflict by giving all the organization's items that acronym.
-- The settings pane's descriptions now point to the Author Acronyms section for changing acronyms and fixing conflicts.
-
 ## [0.1.0]
 
 First public version, released first as a beta for testing.
@@ -30,6 +20,9 @@ First public version, released first as a beta for testing.
 - Settings pane with the default for new documents, a table of the organizations with acronyms in My Library, an action that adds an organization's acronym to its items without one, and a list of conflicting acronyms.
 - Documents keep the standard style, so co-authors without the plugin see full names and nothing breaks.
 - If the plugin's code fails while formatting, Zotero's normal output is used instead.
+- One acronym per organization in a library. Setting, changing or clearing an acronym in the Author Acronyms section changes every item in the same library by that organization, in one step, and a small window says how many items changed. Items in the trash and in other libraries are left alone. Pressing Enter on an unchanged acronym settles a conflict by giving all the organization's items that acronym.
+- A built-in table of about 4,700 organizations and the acronyms they use, for smart suggestions in the item pane. For example, "United Nations Children's Fund" gives UNICEF and "Organisation for Economic Co-operation and Development" gives OECD. The table comes from Wikidata (CC0) with a few corrections by hand and ships with the plugin, so no lookup goes online.
+- Suggested acronyms in the Author Acronyms section. When an organization has no acronym on the item, its empty field shows a suggestion in grey italics: the acronym the organization already has elsewhere in the library, then a known acronym from the built-in table, or else the initials of its name without joining words such as "of", "and" or "de". Press Enter in the field to use it. Nothing is saved until you do. Screen readers announce the suggestion as the field's description.
 
 ### Known limits
 
