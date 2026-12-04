@@ -191,8 +191,10 @@ describe("author acronyms section", function () {
     const option = sectionOption();
     assert.equal(option.header.l10nID, "zotacronym-item-pane-section-header");
     assert.equal(option.sidenav.l10nID, "zotacronym-item-pane-section-sidenav");
-    assert.match(option.header.icon, /\/icons\/pane16\.svg$/);
-    assert.match(option.sidenav.icon, /\/icons\/pane\.svg$/);
+    assert.match(option.header.icon, /\/icons\/section-16\.svg$/);
+    assert.match(option.header.darkIcon, /\/icons\/section-16-dark\.svg$/);
+    assert.match(option.sidenav.icon, /\/icons\/section-20\.svg$/);
+    assert.match(option.sidenav.darkIcon, /\/icons\/section-20-dark\.svg$/);
 
     const item = await createItem([org(ORG)], line(ORG, "SO"));
     await show(item);

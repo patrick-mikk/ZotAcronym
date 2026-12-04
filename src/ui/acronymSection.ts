@@ -85,11 +85,13 @@ export function registerAcronymSection(): void {
     pluginID: config.addonID,
     header: {
       l10nID: getLocaleID("item-pane-section-header"),
-      icon: `${CONTENT}/icons/pane16.svg`,
+      icon: `${CONTENT}/icons/section-16.svg`,
+      darkIcon: `${CONTENT}/icons/section-16-dark.svg`,
     },
     sidenav: {
       l10nID: getLocaleID("item-pane-section-sidenav"),
-      icon: `${CONTENT}/icons/pane.svg`,
+      icon: `${CONTENT}/icons/section-20.svg`,
+      darkIcon: `${CONTENT}/icons/section-20-dark.svg`,
     },
     bodyXHTML: `<html:link rel="stylesheet" href="${CONTENT}/itemPane.css"/><html:div class="${config.addonRef}-acronyms"/>`,
     onInit: (props) => {
