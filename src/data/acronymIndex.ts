@@ -148,6 +148,19 @@ export class AcronymIndex {
     organization: string,
   ): Promise<Zotero.Item[]> {
     const name = organization.trim();
+    const items = await this.findItemsWithOrganization(libraryID, name);
+    return items.filter((item) => getItemAcronym(item, name) === undefined);
+  }
+
+  /**
+   * Regular items in a library, outside the trash, that have the
+   * organization as a single-field creator of any type.
+   */
+  async findItemsWithOrganization(
+    libraryID: number,
+    organization: string,
+  ): Promise<Zotero.Item[]> {
+    const name = organization.trim();
     if (!name) {
       return [];
     }
@@ -165,11 +178,7 @@ export class AcronymIndex {
     }
     const items = (await Zotero.Items.getAsync(ids)) as Zotero.Item[];
     return items.filter(
-      (item) =>
-        item &&
-        item.isRegularItem() &&
-        !item.deleted &&
-        getItemAcronym(item, name) === undefined,
+      (item) => item && item.isRegularItem() && !item.deleted,
     );
   }
 
@@ -203,6 +212,52 @@ export class AcronymIndex {
     await Zotero.DB.executeTransaction(async () => {
       for (const item of items) {
         if (applyItemAcronym(item, organization, acronym)) {
+          await item.save();
+          changed++;
+        }
+      }
+    });
+    return changed;
+  }
+
+  /**
+   * Give an organization one acronym across a library: set it on every
+   * item found by `findItemsWithOrganization`, replacing a different
+   * acronym line for the organization, or remove the line from all of them
+   * when the acronym is null or empty. Lines for other organizations are
+   * left alone. Runs in one transaction.
+   *
+   * @returns the number of items changed
+   * @throws if the library is read-only or the acronym is not valid
+   */
+  async setForOrganization(
+    libraryID: number,
+    organization: string,
+    acronym: string | null,
+  ): Promise<number> {
+    const name = organization.trim();
+    const value = (acronym ?? "").trim() || null;
+    if (!name) {
+      throw new Error("Organization name is empty");
+    }
+    if (value && /[=\r\n]/.test(value)) {
+      throw new Error("Acronym must not contain '=' or a line break");
+    }
+    const library = Zotero.Libraries.get(libraryID);
+    if (!library) {
+      throw new Error(`Library ${libraryID} does not exist`);
+    }
+    if (!library.editable) {
+      throw new Error(`Library ${library.name} is read-only`);
+    }
+    const items = await this.findItemsWithOrganization(libraryID, name);
+    if (!items.length) {
+      return 0;
+    }
+    let changed = 0;
+    await Zotero.DB.executeTransaction(async () => {
+      for (const item of items) {
+        if (applyItemAcronym(item, name, value)) {
           await item.save();
           changed++;
         }

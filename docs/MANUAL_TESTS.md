@@ -35,6 +35,7 @@ Not every combination needs every step. "Full" means parts B to F. "Short" means
 | F   | Report    | Centers for Disease Control and Prevention, then World Health Organization | Joint Report            | 2018 | `CDC` next to Centers for Disease Control and Prevention, `WHO` next to World Health Organization |
 
 - [ ] After typing each acronym into the field next to the organization and pressing Enter, open the item's Extra field and check it holds a line such as `Author Acronym: World Health Organization = WHO`.
+- [ ] Create the items in the order of the table. Once item A has `WHO`, the empty field of item B already shows `WHO` as a suggestion, and item D shows `WB`. Suggestions are not saved, so type the acronym or press Enter where the table asks for one, and leave item D's field alone (click elsewhere).
 
 Expected text below is plain. Titles appear in italics in the document as usual, which does not count as a difference.
 
@@ -49,16 +50,21 @@ Switch the theme in Zotero Settings > General > Appearance and Language > Color 
 - [ ] Select items A and B together. The section is not shown.
 - [ ] Select item E. There is no "Author Acronyms" section and no "[A]" button in the side bar.
 - [ ] On item D, type `W=B` into the field next to World Bank and press Enter. A small window titled "Author acronym not saved" says that an acronym cannot contain “=”. Nothing is saved, and the field is empty again.
+- [ ] **Suggestions.** Select item D. The empty field next to World Bank shows `WB` in grey italics, unlike a saved acronym in normal text. In Dark it is still readable. Click into the field and click elsewhere, then press Escape in it. Item D's Extra field stays empty and the suggestion is still shown.
+- [ ] Create a report by "Reuters". The field shows the grey "Add acronym…" text, since a one-word name gives no suggestion. Delete the report.
+- [ ] Create another report by World Health Organization, with no acronym. Its field suggests `WHO`. Click into the field and press Enter without typing. `WHO` is saved in its Extra field and shown in bold.
+- [ ] **One acronym in the library.** On item A, change `WHO` to `W.H.O.` and press Enter. A small window says "W.H.O. saved for 4 items by World Health Organization" (A, B, F and the new report). Check item B's Extra field. Change it back to `WHO`.
+- [ ] Create a report by World Bank. Select item D, type `WB` in its field and press Enter. The window says "WB saved for 2 items by World Bank". Then clear the field and press Enter. The window says "Acronym removed from 2 items by World Bank", both Extra fields lose the line, and the field shows the `WB` suggestion again. Delete the extra World Bank report.
 - [ ] On item D, add the organization author "World Bank Group". A second line appears in the section without selecting another item.
 - [ ] **Settings pane.** Open Zotero Settings. The sidebar shows "ZotAcronym" with the "[A]" icon, drawn in the same colour as the other sidebar icons, and white when selected.
 - [ ] The pane shows "Documents" with the ticked box "Use acronyms for organization authors in new documents", and "Acronyms in My Library" with a table. The table lists Centers for Disease Control and Prevention (CDC), World Health Organization (WHO), with sensible numbers in "Items" and "Missing". Alternate rows are striped, text is readable, and the selected row is highlighted.
 - [ ] Create one more report by World Health Organization without an acronym. Within a second or two its "Missing" count goes up by one. Select the WHO row. The button reads "Add “WHO” to 1 item without an acronym". Click it. A status line confirms it, "Missing" goes back down, and the new item now has the acronym.
-- [ ] Give item B the acronym `WHO-HQ` instead. A "Conflicting acronyms" section appears, naming World Health Organization with both acronyms and their item counts. Set item B back to `WHO`. The section disappears.
+- [ ] In item B's Extra field (not the Author Acronyms section, which would change every item), change the line to `Author Acronym: World Health Organization = WHO-HQ`. A "Conflicting acronyms" section appears, naming World Health Organization with both acronyms and their item counts. Select item A, click its `WHO` field and press Enter without changing it. Item B has `WHO` again and the section disappears.
 - [ ] **Document Preferences dialog** (open it from the word processor, see part B). The row "Use acronyms for organization authors" with its grey description sits under Advanced Options, aligned with "Store citation as bookmarks" or the other options there. Both are readable in Light and Dark.
 
 Keyboard only, in either theme:
 
-- [ ] In the item pane, reach an acronym field of the "Author Acronyms" section with Tab, type an acronym, press Enter to save. Escape while editing cancels. With a screen reader, the field is announced as "Acronym for" followed by the organization's name.
+- [ ] In the item pane, reach an acronym field of the "Author Acronyms" section with Tab, type an acronym, press Enter to save. Escape while editing cancels. With a screen reader, the field is announced as "Acronym for" followed by the organization's name. On a field with a suggestion, the screen reader also reads the description, for example "Suggested acronym: WB, made from the initials of the name. Press Enter to use it."
 - [ ] In the settings pane, Tab reaches the checkbox (Space toggles it), the table (arrow keys move the selection) and the add button (Space or Enter presses it).
 - [ ] In Document Preferences, open Advanced Options with the keyboard, Tab to the acronym checkbox, toggle it with Space, and confirm with Enter.
 
