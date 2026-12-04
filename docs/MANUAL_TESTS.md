@@ -25,16 +25,16 @@ Not every combination needs every step. "Full" means parts B to F. "Short" means
 - [ ] Install or update Zotero's word processor plugin for the program you test (Zotero Settings > Cite > Word Processors), and for Google Docs the Zotero Connector in the browser.
 - [ ] Create the test items below in My Library. Enter organizations in single-field mode (click the swap button next to the author name until there is one box). Give each item only the fields listed, so the expected text matches.
 
-| Key | Item type | Author(s)                                                                  | Title                   | Date | Author acronym row                                                                  |
-| --- | --------- | -------------------------------------------------------------------------- | ----------------------- | ---- | ----------------------------------------------------------------------------------- |
-| A   | Report    | World Health Organization                                                  | Global Report on Health | 2020 | `WHO`                                                                               |
-| B   | Report    | World Health Organization                                                  | Second Report on Health | 2021 | `WHO`                                                                               |
-| C   | Report    | Centers for Disease Control and Prevention                                 | Surveillance Summary    | 2019 | `CDC`                                                                               |
-| D   | Report    | World Bank                                                                 | Development Report      | 2014 | leave empty                                                                         |
-| E   | Book      | Doe, John (two-field)                                                      | A Book                  | 2017 | (no row, no organization)                                                           |
-| F   | Report    | Centers for Disease Control and Prevention, then World Health Organization | Joint Report            | 2018 | `Centers for Disease Control and Prevention = CDC; World Health Organization = WHO` |
+| Key | Item type | Author(s)                                                                  | Title                   | Date | Author Acronyms section                                                                           |
+| --- | --------- | -------------------------------------------------------------------------- | ----------------------- | ---- | ------------------------------------------------------------------------------------------------- |
+| A   | Report    | World Health Organization                                                  | Global Report on Health | 2020 | `WHO`                                                                                             |
+| B   | Report    | World Health Organization                                                  | Second Report on Health | 2021 | `WHO`                                                                                             |
+| C   | Report    | Centers for Disease Control and Prevention                                 | Surveillance Summary    | 2019 | `CDC`                                                                                             |
+| D   | Report    | World Bank                                                                 | Development Report      | 2014 | leave empty                                                                                       |
+| E   | Book      | Doe, John (two-field)                                                      | A Book                  | 2017 | (no section, no organization)                                                                     |
+| F   | Report    | Centers for Disease Control and Prevention, then World Health Organization | Joint Report            | 2018 | `CDC` next to Centers for Disease Control and Prevention, `WHO` next to World Health Organization |
 
-- [ ] After typing each acronym and pressing Enter, open the item's Extra field and check it holds a line such as `Author Acronym: World Health Organization = WHO`.
+- [ ] After typing each acronym into the field next to the organization and pressing Enter, open the item's Extra field and check it holds a line such as `Author Acronym: World Health Organization = WHO`.
 
 Expected text below is plain. Titles appear in italics in the document as usual, which does not count as a difference.
 
@@ -42,11 +42,14 @@ Expected text below is plain. Titles appear in italics in the document as usual,
 
 Switch the theme in Zotero Settings > General > Appearance and Language > Color Scheme. Do each check in Light and in Dark.
 
-- [ ] **Item pane row.** Select item A. The Info section shows "Author acronym" with `WHO` directly under the author. Label and value use the same colours and alignment as the rows around them.
-- [ ] Select item F. The row shows `Centers for Disease Control and Prevention = CDC; World Health Organization = WHO`, wrapped if long, still readable.
-- [ ] Select items A and B together. The row is not shown.
-- [ ] Select item E. There is no "Author acronym" row.
-- [ ] On item D, type `WB=` into the row and press Enter. A small window titled "Author acronym not saved" says that "WB" is not an organization author of this item. Nothing is saved, and the row shows its previous value again.
+- [ ] **Item pane section.** Select item A. The item pane has an "Author Acronyms" section with the "[A]" icon in its header and in the side bar on the right, both drawn in the same colour as the other icons there. The section shows "World Health Organization" with `WHO` next to it. Name and acronym use the same colours and alignment as the rows of the Info section.
+- [ ] Select item F. The section shows two lines, "Centers for Disease Control and Prevention" with `CDC` and "World Health Organization" with `WHO`, in that order. Long names wrap and stay readable.
+- [ ] Add a person author to item F. The section still shows only the two organizations. Remove the person again.
+- [ ] Collapse the section by clicking its header. The header shows `CDC, WHO`. Expand it again.
+- [ ] Select items A and B together. The section is not shown.
+- [ ] Select item E. There is no "Author Acronyms" section and no "[A]" button in the side bar.
+- [ ] On item D, type `W=B` into the field next to World Bank and press Enter. A small window titled "Author acronym not saved" says that an acronym cannot contain “=”. Nothing is saved, and the field is empty again.
+- [ ] On item D, add the organization author "World Bank Group". A second line appears in the section without selecting another item.
 - [ ] **Settings pane.** Open Zotero Settings. The sidebar shows "ZotAcronym" with the "[A]" icon, drawn in the same colour as the other sidebar icons, and white when selected.
 - [ ] The pane shows "Documents" with the ticked box "Use acronyms for organization authors in new documents", and "Acronyms in My Library" with a table. The table lists Centers for Disease Control and Prevention (CDC), World Health Organization (WHO), with sensible numbers in "Items" and "Missing". Alternate rows are striped, text is readable, and the selected row is highlighted.
 - [ ] Create one more report by World Health Organization without an acronym. Within a second or two its "Missing" count goes up by one. Select the WHO row. The button reads "Add “WHO” to 1 item without an acronym". Click it. A status line confirms it, "Missing" goes back down, and the new item now has the acronym.
@@ -55,7 +58,7 @@ Switch the theme in Zotero Settings > General > Appearance and Language > Color 
 
 Keyboard only, in either theme:
 
-- [ ] In the item pane, reach the "Author acronym" value with Tab, type an acronym, press Enter to save. Escape while editing cancels.
+- [ ] In the item pane, reach an acronym field of the "Author Acronyms" section with Tab, type an acronym, press Enter to save. Escape while editing cancels. With a screen reader, the field is announced as "Acronym for" followed by the organization's name.
 - [ ] In the settings pane, Tab reaches the checkbox (Space toggles it), the table (arrow keys move the selection) and the add button (Space or Enter presses it).
 - [ ] In Document Preferences, open Advanced Options with the keyboard, Tab to the acronym checkbox, toggle it with Space, and confirm with Enter.
 
@@ -111,7 +114,7 @@ Use a second computer, or a second Zotero profile, where ZotAcronym is not insta
 
 ## F. Leftovers (about 5 minutes)
 
-- [ ] In Tools > Plugins, disable ZotAcronym without restarting Zotero. The settings pane entry and the item pane row disappear. Refreshing an APA document gives full names and no error. Enable it again. Everything comes back without a restart.
+- [ ] In Tools > Plugins, disable ZotAcronym without restarting Zotero. The settings pane entry and the Author Acronyms section disappear. Refreshing an APA document gives full names and no error. Enable it again. Everything comes back without a restart.
 - [ ] Optional, with a screen reader: the acronym checkbox in Document Preferences is announced with its description, and the settings table is announced as "Organizations with acronyms".
 
 ## Results

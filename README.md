@@ -52,13 +52,13 @@ Zotero checks for new versions of the plugin by itself, the same way it does for
 
 ## Give an organization an acronym
 
-An organization author is a creator entered in Zotero's single-field mode (one box for the name, not separate last and first names). For any item with at least one such author, the item pane's Info section shows an **Author acronym** row right under the authors.
+An organization author is a creator entered in Zotero's single-field mode (one box for the name, not separate last and first names). For any item with at least one such author, the item pane has an **Author Acronyms** section, which you can also reach with the **[A]** button in the pane's side bar.
 
-![Author acronym row in the item pane](docs/images/item-pane.png)
+![Author Acronyms section in the item pane](docs/images/item-pane.png)
 
-- With one organization author, type just the acronym, for example `WHO`. Clear the row to remove it.
-- With several organization authors, write one `Organization = ACRONYM` pair for each, separated by semicolons, for example `World Health Organization = WHO; World Bank = WB`. An organization you leave out has no acronym on that item.
-- The row is hidden while several items are selected, and read-only in libraries you cannot edit.
+- The section lists each organization author by name, in the order of the authors, with its own acronym field next to it. People among the authors are not listed, because only organizations get acronyms.
+- Click the field next to an organization, type the acronym, for example `WHO`, and press Enter or click elsewhere to save it. Escape cancels the edit. Clear the field to remove that organization's acronym.
+- The section is hidden while several items are selected, and read-only in libraries you cannot edit.
 
 Acronyms are set per item. To copy an acronym to the other items by the same organization, use the settings pane described below.
 
@@ -89,7 +89,7 @@ Open **Edit > Settings** (on macOS, **Zotero > Settings**) and choose **ZotAcron
 ![ZotAcronym settings pane](docs/images/settings.png)
 
 - **Documents.** "Use acronyms for organization authors in new documents" sets the default for the checkbox in new documents. It is on when you install the plugin.
-- **Acronyms in My Library.** A table of every organization that has an acronym on at least one item in My Library. "Items" counts the items that have the acronym, "Missing" counts the items by that organization without one. Group libraries are not listed here yet, although the item pane row works in them.
+- **Acronyms in My Library.** A table of every organization that has an acronym on at least one item in My Library. "Items" counts the items that have the acronym, "Missing" counts the items by that organization without one. Group libraries are not listed here yet, although the item pane section works in them.
 - **Add acronym to items without one.** Select an organization in the table and click the button, which reads for example "Add “WHO” to 3 items without an acronym". Items that already have an acronym for that organization are left alone.
 - **Conflicting acronyms.** This section appears when one organization has different acronyms on different items, for example WB on some and IBRD on others. Fix it by changing the acronym on the items that differ. The add button uses the acronym found on the most items. Within one document, the plugin uses the acronym of the first cited item that has one for that organization, so a conflict never shows two acronyms in the same document.
 
@@ -132,7 +132,7 @@ Zotero's web library, the mobile apps and ZoteroBib do not run plugins, so they 
 
 If citations do not change as expected:
 
-1. Check that the item's author is in single-field mode and that the **Author acronym** row shows the acronym.
+1. Check that the item's author is in single-field mode and that the **Author Acronyms** section shows the acronym next to that organization.
 2. Check that the document's style is one of the [supported styles](#supported-styles) and that the checkbox in Document Preferences is ticked.
 3. Click **Refresh** in the word processor's Zotero toolbar.
 
@@ -152,7 +152,7 @@ This is a pre-release. Please keep a backup of important documents and report an
 
 What has been checked:
 
-- The automated tests run inside Zotero 10 and have also been run in the current Zotero beta. They cover the acronym data, the citation output for all four styles in both of Zotero's output formats (the one Word and LibreOffice use and the one Google Docs uses), the Document Preferences checkbox, the item pane row and the settings pane.
+- The automated tests run inside Zotero 10 and have also been run in the current Zotero beta. They cover the acronym data, the citation output for all four styles in both of Zotero's output formats (the one Word and LibreOffice use and the one Google Docs uses), the Document Preferences checkbox, the item pane section and the settings pane.
 - The interface has been viewed in light and dark mode, on Linux only.
 
 What has not been checked yet:

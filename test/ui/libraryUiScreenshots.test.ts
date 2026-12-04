@@ -1,9 +1,10 @@
 import { config } from "../../package.json";
 
 /**
- * Saves light and dark screenshots of the item pane row and the settings
- * pane, for a visual review. Runs only when the environment variable
- * ZOTACRONYM_SCREENSHOT_DIR names a directory to write to.
+ * Saves light and dark screenshots of the item pane's Author Acronyms
+ * section and the settings pane, for a visual review. Runs only when the
+ * environment variable ZOTACRONYM_SCREENSHOT_DIR names a directory to
+ * write to.
  */
 
 const THEME_PREF = "browser.theme.toolbar-theme";
@@ -27,14 +28,26 @@ async function waitFor<T>(
   }
 }
 
-async function capture(win: any, file: string) {
+/** Save the window, or the part of it given by `rect`, as a PNG file. */
+async function capture(
+  win: any,
+  file: string,
+  rect = { x: 0, y: 0, width: win.innerWidth, height: win.innerHeight },
+) {
   const doc = win.document;
   const canvas = doc.createElementNS("http://www.w3.org/1999/xhtml", "canvas");
-  canvas.width = win.innerWidth;
-  canvas.height = win.innerHeight;
+  canvas.width = Math.round(rect.width);
+  canvas.height = Math.round(rect.height);
   canvas
     .getContext("2d")
-    .drawWindow(win, 0, 0, canvas.width, canvas.height, "rgb(128,128,128)");
+    .drawWindow(
+      win,
+      Math.round(rect.x),
+      Math.round(rect.y),
+      canvas.width,
+      canvas.height,
+      "rgb(128,128,128)",
+    );
   const data: string = canvas.toDataURL("image/png");
   const bytes = Uint8Array.from(atob(data.split(",")[1]), (c) =>
     c.charCodeAt(0),
@@ -76,6 +89,7 @@ describe("library UI screenshots", function () {
   it("saves light and dark screenshots", async function () {
     const WHO = "World Health Organization";
     const WB = "World Bank";
+    const UNICEF = "United Nations Children's Fund";
     const single = await createItem(
       [WHO],
       `Author Acronym: ${WHO} = WHO`,
@@ -86,6 +100,14 @@ describe("library UI screenshots", function () {
       `Author Acronym: ${WHO} = WHO\nAuthor Acronym: ${WB} = WB`,
       "Joint report on health financing",
     );
+    // A person among the authors, and an organization without an acronym.
+    multi.setCreators([
+      { name: WHO, creatorType: "author" },
+      { firstName: "Jane", lastName: "Smith", creatorType: "author" },
+      { name: WB, creatorType: "author" },
+      { name: UNICEF, creatorType: "author" },
+    ] as any);
+    await multi.saveTx();
     await createItem([WHO], "", "Global tuberculosis report");
     await createItem([WB], `Author Acronym: ${WB} = IBRD`, "Annual report");
     await (Zotero as any)[config.addonInstance].api.data.index.flush();
@@ -93,6 +115,11 @@ describe("library UI screenshots", function () {
     const hadPref = Services.prefs.prefHasUserValue(THEME_PREF);
     const oldPref = hadPref ? Services.prefs.getIntPref(THEME_PREF) : 0;
     const main = Zotero.getMainWindow() as any;
+    const paneID = (
+      Zotero.ItemPaneManager as any
+    ).customSectionData.options.find(
+      (option: { pluginID: string }) => option.pluginID === config.addonID,
+    ).paneID;
     try {
       for (const [theme, value] of [
         ["light", 1],
@@ -100,12 +127,35 @@ describe("library UI screenshots", function () {
       ] as const) {
         Services.prefs.setIntPref(THEME_PREF, value);
         for (const [name, item] of [
-          ["item-pane-single", single],
-          ["item-pane-multi", multi],
+          ["single", single],
+          ["multi", multi],
         ] as const) {
           await main.ZoteroPane.selectItem(item.id);
+          const section = await waitFor(() => {
+            const found = main.document.querySelector(
+              `#zotero-item-pane item-pane-custom-section[data-pane="${main.CSS.escape(paneID)}"]`,
+            );
+            return found && !found.hidden && found;
+          }, "section");
+          main.ZoteroPane.itemPane
+            .querySelector("item-details")
+            .scrollToPane(paneID, "instant");
           await Zotero.Promise.delay(1500);
-          await capture(main, PathUtils.join(dir, `${theme}-${name}.png`));
+          await capture(
+            main,
+            PathUtils.join(dir, `${theme}-item-pane-${name}.png`),
+          );
+          const box = section.getBoundingClientRect();
+          await capture(
+            main,
+            PathUtils.join(dir, `${theme}-section-${name}.png`),
+            {
+              x: box.x - 8,
+              y: box.y - 8,
+              width: box.width + 16,
+              height: box.height + 16,
+            },
+          );
         }
 
         const win = Zotero.Utilities.Internal.openPreferences(PANE_ID) as any;
