@@ -1,6 +1,6 @@
 # ZotAcronym plugin build plan
 
-Status: 3 December 2026. The plugin skeleton is in place and the Phase 0 feasibility test has passed. See [PHASE0_RESULTS.md](PHASE0_RESULTS.md). The feature itself is not built yet.
+Status: 4 December 2026. Phases 0 to 2 are done: the data layer, the generated style variants for APA 7 and Chicago author-date, and the engine adapter are built and tested inside Zotero. See [PHASE0_RESULTS.md](PHASE0_RESULTS.md) for the feasibility results. Phases 3 (interface) and 4 (Chicago notes) are in progress. Nothing has been checked by hand in Microsoft Word or Google Docs yet.
 
 ## 1. Goal
 
@@ -128,7 +128,7 @@ All UI uses Zotero's own widgets, classes and CSS variables. No hard-coded colou
 
 ## 6. Phases
 
-**Phase 0. Feasibility test. Done, all points confirmed.** Run Zotero's engine with a hand-patched APA style and confirm the following. This decides the engine design before we build around it. The tests live in `test/feasibility/` and run with `npm test`.
+**Phase 0. Feasibility test. Done, all points confirmed.** Run Zotero's engine with a hand-patched APA style and confirm the following. This decides the engine design before we build around it. The prototype has since been replaced by `src/engine/`, tested in `test/engine/`.
 
 - The `<institution>` element works in a standard style with Zotero's organization names.
 - Lists that mix people and organizations still format correctly.
