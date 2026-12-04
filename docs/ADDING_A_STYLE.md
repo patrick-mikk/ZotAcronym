@@ -24,14 +24,15 @@ In each macro, find the `<name>` elements that print organization authors. Note 
 
 Create `styles-src/specs/<style>.mjs`. Copy `apa.mjs` or `chicago-author-date.mjs` as a start.
 
-| Field              | Meaning                                                                                                           |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `id`               | The style ID from the upstream `<id>`. The variant keeps it, because Zotero keys its behaviour on the style ID.   |
-| `upstream`         | File name in `styles-src/upstream/`.                                                                              |
-| `file`             | File name of the variant in `addon/content/styles/`.                                                              |
-| `usesIntroducer`   | `true` if the style spells the name out at the first mention. Tells the plugin to work out introducing citations. |
-| `bibliographyForm` | Optional template for the reference list, such as `"{short} ({long})"`. See step 4.                               |
-| `patches`          | One entry per macro.                                                                                              |
+| Field                | Meaning                                                                                                                                                                                                                                 |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                 | The style ID from the upstream `<id>`. The variant keeps it, because Zotero keys its behaviour on the style ID.                                                                                                                         |
+| `upstream`           | File name in `styles-src/upstream/`.                                                                                                                                                                                                    |
+| `file`               | File name of the variant in `addon/content/styles/`.                                                                                                                                                                                    |
+| `usesIntroducer`     | `true` if the style spells the name out at the first mention. Tells the plugin to work out introducing citations.                                                                                                                       |
+| `bibliographyForm`   | Optional template for the reference list, such as `"{short} ({long})"`. See step 4.                                                                                                                                                     |
+| `webpageKeyVariable` | Optional. A variable the plugin leaves out for a webpage without a publisher whose author has an acronym, so a style that prints a key to the abbreviation does not print it twice. Chicago author-date uses `"container-title-short"`. |
+| `patches`            | One entry per macro.                                                                                                                                                                                                                    |
 
 Each patch has:
 
