@@ -103,6 +103,39 @@ async function closeDialog(win: any, button: "accept" | "cancel") {
   await waitFor(() => win.closed, "dialog closed");
 }
 
+/** Zotero's accessibility service, which screen readers read from. */
+function accessibilityService(): any {
+  return (Components.classes as any)[
+    "@mozilla.org/accessibilityService;1"
+  ].getService(Components.interfaces.nsIAccessibilityService);
+}
+
+/** The accessible name and description of an element. */
+async function accessible(element: Element) {
+  const service = accessibilityService();
+  const node = await waitFor(
+    () => service.getAccessibleFor(element),
+    "accessible object",
+  );
+  return {
+    name: node.name as string,
+    description: node.description as string,
+    role: service.getStringRole(node.role) as string,
+  };
+}
+
+/** The elements Tab visits, in order, starting from the first. */
+function tabOrder(win: any): Element[] {
+  const fm = Services.focus;
+  const order: Element[] = [];
+  let element = fm.moveFocus(win, null, fm.MOVEFOCUS_FIRST, 0) as Element;
+  while (element && !order.includes(element)) {
+    order.push(element);
+    element = fm.moveFocus(win, null, fm.MOVEFOCUS_FORWARD, 0) as Element;
+  }
+  return order;
+}
+
 describe("Document Preferences checkbox", function () {
   this.timeout(60000);
 
@@ -347,6 +380,109 @@ describe("Document Preferences checkbox", function () {
         section.querySelector(".advanced-body").childNodes,
       ) as any[];
       assert.equal(section.hidden, !others.some((elem) => !elem.hidden));
+    });
+
+    it("can be reached and toggled from the keyboard", async function () {
+      const win = await openDialog(makeIO({ [IO_VALUE]: "off" }));
+      const checkbox = await waitForCheckbox(win);
+      win.focus();
+      const header = win.document.querySelector(".advanced-header");
+      assert.equal(header.getAttribute("role"), "button");
+      assert.equal(header.getAttribute("aria-expanded"), "false");
+
+      // Collapsed: Tab reaches the header, then the dialog buttons.
+      let order = tabOrder(win);
+      assert.include(order, header);
+      assert.notInclude(order, checkbox);
+      const automatic = win.document.getElementById(
+        "automaticCitationUpdates-checkbox",
+      );
+      assert.equal(order.indexOf(header), order.indexOf(automatic) + 1);
+
+      // Enter on the header opens the section, through Zotero's handler.
+      header.dispatchEvent(
+        new win.KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+      );
+      await waitFor(
+        () => header.getAttribute("aria-expanded") === "true",
+        "expanded",
+      );
+      assert.isFalse(win.document.querySelector(".advanced-body").hidden);
+
+      // Open: the checkbox follows the other advanced options and comes
+      // before the dialog buttons.
+      order = tabOrder(win);
+      const index = order.indexOf(checkbox);
+      assert.isAbove(index, order.indexOf(header));
+      for (const element of win.document.querySelectorAll(
+        ".advanced-body checkbox:not(#" + NODE_IDS.checkbox + ")",
+      )) {
+        if (order.includes(element)) {
+          assert.isBelow(order.indexOf(element), index);
+        }
+      }
+      const buttons = Array.from(
+        win.document
+          .querySelector("dialog")
+          .shadowRoot?.querySelectorAll("button") ?? [],
+      ).filter((button: any) => order.includes(button));
+      for (const button of buttons) {
+        assert.isAbove(order.indexOf(button), index);
+      }
+
+      // Space closes it again.
+      header.dispatchEvent(
+        new win.KeyboardEvent("keydown", { key: " ", bubbles: true }),
+      );
+      await waitFor(
+        () => header.getAttribute("aria-expanded") === "false",
+        "collapsed",
+      );
+    });
+
+    it("has an accessible name and description", async function () {
+      const win = await openDialog(makeIO({ [IO_VALUE]: "on" }));
+      const checkbox = await waitForCheckbox(win);
+      const description = win.document.getElementById(NODE_IDS.description);
+      await waitFor(() => description.textContent, "description text");
+      // Collapsed options are not in the accessibility tree.
+      win.document.querySelector(".advanced-header").click();
+      let info = await accessible(checkbox);
+      assert.equal(info.role, "checkbutton");
+      assert.equal(info.name, "Use acronyms for organization authors");
+      assert.equal(info.description, description.textContent);
+      assert.notInclude(info.description, "Not available");
+
+      // For a style without a variant the hint is part of the description.
+      win.document.getElementById("style-configurator").style =
+        unsupportedStyle;
+      await waitFor(() => checkbox.disabled, "checkbox disabled");
+      await waitFor(
+        () => win.document.getElementById(NODE_IDS.hint).textContent,
+        "hint text",
+      );
+      for (let tries = 0; tries < 100; tries++) {
+        info = await accessible(checkbox);
+        if (info.description.includes("Not available")) break;
+        await Zotero.Promise.delay(50);
+      }
+      assert.include(info.description, "Not available for this style");
+      assert.include(info.description, description.textContent);
+
+      const header = win.document.querySelector(".advanced-header");
+      const headerInfo = await accessible(header);
+      assert.equal(headerInfo.role, "pushbutton");
+      assert.isOk(headerInfo.name, "the header has a name");
+    });
+
+    it("gives the header back unchanged on removal", async function () {
+      const win = await openDialog(makeIO({ [IO_VALUE]: "on" }));
+      await waitForCheckbox(win);
+      stopDocPrefsCheckbox();
+      const header = win.document.querySelector(".advanced-header");
+      for (const name of ["tabindex", "role", "aria-expanded"]) {
+        assert.isFalse(header.hasAttribute(name), name);
+      }
     });
   });
 });

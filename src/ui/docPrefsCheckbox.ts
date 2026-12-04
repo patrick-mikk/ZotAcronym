@@ -46,6 +46,9 @@ export const NODE_IDS = {
   ftlLink: `${config.addonRef}-docprefs-ftl`,
 };
 
+/** Marks the Advanced options header we made focusable. */
+const DATA_HEADER = "data-zotacronym-keyboard";
+
 /** Expando on the row holding its cleanup function. */
 const CLEANUP = "_zotAcronymCleanup";
 
@@ -149,6 +152,10 @@ export function removeDocPrefsCheckbox(win: Window): void {
     const row = doc.getElementById(NODE_IDS.row) as any;
     if (!row) return;
     if (typeof row[CLEANUP] === "function") row[CLEANUP]();
+    // Works even if the cleanup function was out of reach (another copy of
+    // this module): a header that is not focusable never gets the keys its
+    // leftover listener handles.
+    restoreAdvancedHeader(doc);
     row.remove();
     restoreAdvancedOptionsVisibility(doc);
     resizeDialog(win);
@@ -284,8 +291,7 @@ async function injectCheckbox(
     const changed = checkbox.disabled === available;
     // A disabled checkbox keeps its value, so switching back to a
     // supported style restores what the user chose.
-    checkbox.disabled = !available;
-    hint.hidden = available;
+    setAvailable(checkbox, hint, available);
     if (changed) resizeDialog(win);
   };
   const onCommand = () => {
@@ -302,15 +308,16 @@ async function injectCheckbox(
   checkbox.addEventListener("command", onCommand);
   configurator.addEventListener("select", updateForStyle);
   win.addEventListener("dialogaccept", onAccept);
+  const restoreHeader = makeAdvancedHeaderKeyboardAccessible(doc);
   row[CLEANUP] = () => {
     checkbox.removeEventListener("command", onCommand);
     configurator.removeEventListener("select", updateForStyle);
     win.removeEventListener("dialogaccept", onAccept);
+    restoreHeader();
     delete row[CLEANUP];
   };
 
-  checkbox.disabled = !isStyleSupported(configurator.style, supported);
-  hint.hidden = !checkbox.disabled;
+  setAvailable(checkbox, hint, isStyleSupported(configurator.style, supported));
 
   // Size the window once the new strings are in, the way the dialog
   // sizes itself after its own changes.
@@ -345,10 +352,7 @@ function createRow(doc: Document, checked: boolean): any {
   checkbox.className = "advanced-checkbox";
   checkbox.setAttribute("native", "true");
   checkbox.setAttribute("data-l10n-id", L10N.checkbox);
-  checkbox.setAttribute(
-    "aria-describedby",
-    `${NODE_IDS.description} ${NODE_IDS.hint}`,
-  );
+  checkbox.setAttribute("aria-describedby", NODE_IDS.description);
   if (checked) checkbox.setAttribute("checked", "true");
 
   const description = doc.createXULElement("description");
@@ -364,6 +368,70 @@ function createRow(doc: Document, checked: boolean): any {
 
   row.append(checkbox, description, hint);
   return row;
+}
+
+/**
+ * Enable or disable the checkbox for the current style. The "not
+ * available" hint is part of the checkbox's accessible description only
+ * while it is shown: a hidden element named in aria-describedby is still
+ * read out.
+ */
+function setAvailable(checkbox: any, hint: any, available: boolean) {
+  checkbox.disabled = !available;
+  hint.hidden = available;
+  checkbox.setAttribute(
+    "aria-describedby",
+    available
+      ? NODE_IDS.description
+      : `${NODE_IDS.description} ${NODE_IDS.hint}`,
+  );
+}
+
+/**
+ * The "Advanced options" header that shows and hides the section our row
+ * is in. Zotero starts it collapsed and only listens for clicks, so
+ * without this a keyboard user could never reach the checkbox. While our
+ * row is in the dialog, the header becomes a focusable button that Enter
+ * and Space toggle (through Zotero's own click handler), with its state in
+ * aria-expanded. Nothing is changed if Zotero already made the header
+ * focusable. Returns a function that undoes the change.
+ */
+export function makeAdvancedHeaderKeyboardAccessible(
+  doc: Document,
+): () => void {
+  const header = doc.querySelector(".advanced-options > .advanced-header");
+  if (!header || header.hasAttribute("tabindex")) return () => {};
+  const update = () =>
+    header.setAttribute(
+      "aria-expanded",
+      String(!header.classList.contains("collapsed")),
+    );
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    (header as any).click();
+  };
+  const observer = new (doc.defaultView as any).MutationObserver(update);
+  header.setAttribute("tabindex", "0");
+  header.setAttribute("role", "button");
+  header.setAttribute(DATA_HEADER, "true");
+  update();
+  header.addEventListener("keydown", onKeyDown as EventListener);
+  observer.observe(header, { attributes: true, attributeFilter: ["class"] });
+  return () => {
+    observer.disconnect();
+    header.removeEventListener("keydown", onKeyDown as EventListener);
+    restoreAdvancedHeader(doc);
+  };
+}
+
+/** Undo makeAdvancedHeaderKeyboardAccessible, from the DOM alone. */
+function restoreAdvancedHeader(doc: Document) {
+  const header = doc.querySelector(`[${DATA_HEADER}]`);
+  if (!header) return;
+  for (const name of ["tabindex", "role", "aria-expanded", DATA_HEADER]) {
+    header.removeAttribute(name);
+  }
 }
 
 /**

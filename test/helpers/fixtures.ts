@@ -81,3 +81,42 @@ export function entries(bibliography: string): string[] {
     .map((line) => line.trim())
     .filter(Boolean);
 }
+
+/**
+ * Record what Zotero.logError receives while `fn` runs. The plugin reports
+ * every error of its own there before it falls back, and Zotero logs
+ * integration errors there too.
+ */
+export async function loggedErrors(fn: () => Promise<unknown>) {
+  const errors: string[] = [];
+  const logError = Zotero.logError;
+  (Zotero as any).logError = function (error: unknown) {
+    errors.push(String((error as any)?.message ?? error));
+    return logError.call(Zotero, error as any);
+  };
+  try {
+    await fn();
+  } finally {
+    (Zotero as any).logError = logError;
+  }
+  return errors;
+}
+
+/** Poll until `check` returns something truthy. */
+export async function waitFor<T>(
+  check: () => T | undefined | null | false,
+  what: string,
+  timeout = 15000,
+): Promise<T> {
+  const start = Date.now();
+  for (;;) {
+    const value = check();
+    if (value) {
+      return value;
+    }
+    if (Date.now() - start > timeout) {
+      throw new Error(`Timed out waiting for ${what}`);
+    }
+    await Zotero.Promise.delay(50);
+  }
+}

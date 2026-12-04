@@ -1,7 +1,7 @@
 /**
  * The only module that wraps Zotero internals.
  *
- * It wraps three methods of Zotero.Integration.Session, the code shared by
+ * It wraps four methods of Zotero.Integration.Session, the code shared by
  * Word, LibreOffice and Google Docs:
  *
  * - `setData` builds the engine from our style variant when the document's
@@ -13,6 +13,8 @@
  * - `_updateCitations` works out the document's acronyms and introducers
  *   before citations are formatted, and marks the citations whose wording
  *   that changes for refresh.
+ * - `restoreProcessorState` does the same before Zotero re-registers every
+ *   citation with the engine, so that is not needed twice.
  *
  * Errors from our own code are logged and Zotero's behaviour is used
  * instead. Errors thrown by Zotero's functions propagate unchanged.
@@ -21,10 +23,10 @@
 import { getPref } from "../utils/prefs";
 import {
   changedOrganizations,
-  collectDocumentAcronyms,
-  itemOrganizations,
+  itemFacts,
   itemSignature,
-  type CslItemLike,
+  mergeAcronyms,
+  type ItemFacts,
 } from "./documentAcronyms";
 import { checkFault, debug, reportError } from "./faults";
 import { findIntroducers } from "./firstMention";
@@ -177,11 +179,39 @@ interface DocumentItems {
   allItems: string[];
   /** Items the engine already knows from earlier commands. */
   registeredItems: Set<string>;
-  /** CSL JSON of an item, as Zotero embeds it in the document. */
-  cslItem(id: string): CslItemLike | undefined;
+  /** What the plugin reads from an item, see itemFacts. */
+  facts(id: string): ItemFacts;
 }
 
-function readDocument(session: any): DocumentItems {
+const NO_FACTS: ItemFacts = { organizations: [], acronyms: new Map() };
+
+/**
+ * A string that changes whenever a library item's data that itemFacts
+ * depends on may have changed: its type, creators and Extra field, which
+ * is where Zotero takes the CSL `note` and any CSL name overrides from.
+ * Undefined for items that are not in the library (their data comes from
+ * the document, and reading it is cheap) or cannot be read.
+ */
+function libraryItemKey(id: string): string | undefined {
+  if (!/^\d+$/.test(id)) {
+    return undefined;
+  }
+  try {
+    const item = Zotero.Items.get(Number(id)) as Zotero.Item | false;
+    if (!item) {
+      return undefined;
+    }
+    return JSON.stringify([
+      item.itemTypeID,
+      item.getCreators(),
+      item.getField("extra"),
+    ]);
+  } catch {
+    return undefined;
+  }
+}
+
+function readDocument(session: any, state: EngineState): DocumentItems {
   const indices = Object.keys(session.citationsByIndex || {})
     .map(Number)
     .filter((index) => session.citationsByIndex[index])
@@ -212,10 +242,21 @@ function readDocument(session: any): DocumentItems {
     registeredItems.add(String(id));
   }
 
-  const cache = new Map<string, CslItemLike | undefined>();
-  const cslItem = (id: string) => {
-    if (!cache.has(id)) {
-      let item: CslItemLike | undefined;
+  // Facts read during this update, and the cache kept between updates.
+  // Converting a library item to CSL JSON is the costly part, so it is
+  // done again only when the item's key changes.
+  const current = new Map<string, ItemFacts>();
+  const facts = (id: string) => {
+    let result = current.get(id);
+    if (result) {
+      return result;
+    }
+    const key = libraryItemKey(id);
+    const cached = key === undefined ? undefined : state.itemCache.get(id);
+    if (cached && cached.key === key) {
+      result = cached.facts;
+    } else {
+      let item;
       try {
         // The same data Zotero embeds in the document: library items are
         // converted from the database, missing ones come from the document.
@@ -223,26 +264,39 @@ function readDocument(session: any): DocumentItems {
       } catch {
         item = undefined;
       }
-      cache.set(id, item);
+      result = item ? itemFacts(item) : NO_FACTS;
+      if (key === undefined) {
+        state.itemCache.delete(id);
+      } else {
+        state.itemCache.set(id, { key, facts: result });
+      }
     }
-    return cache.get(id);
+    current.set(id, result);
+    return result;
   };
-  return { citations, allItems, registeredItems, cslItem };
+  return { citations, allItems, registeredItems, facts };
 }
 
 /**
  * Update a session's acronym state before its citations are formatted, and
  * mark the citations whose wording changes for refresh.
+ *
+ * @param rebuild - Re-registers every cited item with the engine, which a
+ *   change to the acronym map needs. Null when Zotero is about to do that
+ *   itself (see the restoreProcessorState wrapper).
  */
-function prepareUpdate(session: any, state: EngineState): void {
+function prepareUpdate(
+  session: any,
+  state: EngineState,
+  rebuild: (() => void) | null,
+): void {
   checkFault("updateCitations");
   const { variant } = state;
-  const document = readDocument(session);
-  const acronyms = collectDocumentAcronyms(
-    document.allItems.map(document.cslItem),
+  const document = readDocument(session, state);
+  const acronyms = mergeAcronyms(
+    document.allItems.map((id) => document.facts(id).acronyms),
   );
-  const organizationsOf = (id: string) =>
-    itemOrganizations(document.cslItem(id));
+  const organizationsOf = (id: string) => document.facts(id).organizations;
   const introducers = variant.usesIntroducer
     ? findIntroducers(
         document.citations,
@@ -268,7 +322,7 @@ function prepareUpdate(session: any, state: EngineState): void {
   const changed = changedOrganizations(state.acronyms, acronyms);
   // Sort keys and disambiguation are worked out when the engine registers
   // an item, so items it already knows must be registered again.
-  const rebuild =
+  const needsRebuild =
     changed.size > 0 &&
     [...document.registeredItems].some((id) =>
       organizationsOf(id).some((name) => changed.has(name)),
@@ -278,9 +332,11 @@ function prepareUpdate(session: any, state: EngineState): void {
   state.introducers = introducers;
   state.signatures = signatures;
 
-  if (rebuild) {
-    debug("document acronyms changed; re-registering cited items");
-    session.restoreProcessorState();
+  if (needsRebuild) {
+    if (rebuild) {
+      debug("document acronyms changed; re-registering cited items");
+      rebuild();
+    }
     markAllForUpdate(session);
   } else {
     for (const id of changedItems) {
@@ -326,6 +382,7 @@ export function installSessionAdapter(): SessionAdapter {
     setData: Session.setData as AnyFunction,
     setDocPrefs: Session.setDocPrefs as AnyFunction,
     updateCitations: Session._updateCitations as AnyFunction,
+    restoreProcessorState: Session.restoreProcessorState as AnyFunction,
   };
   let active = true;
 
@@ -459,7 +516,9 @@ export function installSessionAdapter(): SessionAdapter {
       return original.updateCitations.apply(this, args);
     }
     try {
-      prepareUpdate(this, state);
+      prepareUpdate(this, state, () =>
+        original.restoreProcessorState.call(this),
+      );
     } catch (error) {
       await fallBackToStock(this, "_updateCitations", error);
       return original.updateCitations.apply(this, args);
@@ -474,10 +533,32 @@ export function installSessionAdapter(): SessionAdapter {
     return result;
   };
 
+  /**
+   * Zotero re-registers every citation with the engine here, at the end of
+   * updateFromDocument, when the engine is new or a command forces it (a
+   * new session, Document Preferences, Refresh in delayed mode). Working
+   * out the acronyms first means the engine registers items with them, so
+   * _updateCitations does not have to register everything a second time.
+   * If this fails, the _updateCitations wrapper runs the same code again
+   * and falls back there.
+   */
+  const restoreProcessorState = function (this: any, ...args: any[]) {
+    const state: EngineState | undefined = this[STATE];
+    if (active && state) {
+      try {
+        prepareUpdate(this, state, null);
+      } catch (error) {
+        reportError("restoreProcessorState", error);
+      }
+    }
+    return original.restoreProcessorState.apply(this, args);
+  };
+
   const patches = [
     patchMethod(Session, "setData", setData),
     patchMethod(Session, "setDocPrefs", setDocPrefs),
     patchMethod(Session, "_updateCitations", updateCitations),
+    patchMethod(Session, "restoreProcessorState", restoreProcessorState),
   ];
   debug("engine adapter installed");
 

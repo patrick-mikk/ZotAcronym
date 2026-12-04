@@ -33,7 +33,12 @@ export interface Manifest {
   introVariable: string;
   variants: Record<
     string,
-    { file: string; usesIntroducer: boolean; bibliographyForm?: string }
+    {
+      file: string;
+      usesIntroducer: boolean;
+      bibliographyForm?: string;
+      webpageKeyVariable?: string;
+    }
   >;
 }
 
@@ -93,6 +98,17 @@ export async function variantEngine(
     const item = retrieveItem.call(this, id);
     if (introducers.includes(Number(id))) {
       item[manifest.introVariable] = "1";
+    }
+    // The plugin's rule for webpageKeyVariable (see variantEngine.ts),
+    // reduced to the cases these tests use: a webpage by one organization.
+    const key = entry.webpageKeyVariable;
+    if (
+      key &&
+      item.type === "webpage" &&
+      !item.publisher &&
+      ACRONYMS.has(item.author?.[0]?.literal)
+    ) {
+      delete item[key];
     }
     return item;
   };

@@ -51,7 +51,13 @@ export class DummyDocument {
   /** Where the next inserted field goes. Defaults to the end. */
   insertAt: number | undefined;
   noteStyle = false;
-  async displayAlert() {
+  /**
+   * Every alert Zotero showed in the document. Zotero reports a failed
+   * command this way instead of throwing, so tests check that it is empty.
+   */
+  alerts: string[] = [];
+  async displayAlert(text: string) {
+    this.alerts.push(String(text));
     return 0;
   }
   async activate() {}
@@ -119,6 +125,16 @@ export class IntegrationHarness {
   nextItems: Zotero.Item[] = [];
   /** Values the Document Preferences dialog "returns". */
   docPrefs: Record<string, any> = {};
+  /**
+   * Open Zotero's real Document Preferences window instead of answering
+   * from `docPrefs`. The test then drives the window itself.
+   */
+  realDocPrefsDialog = false;
+  /** The citation dialog's last preview, and the error it threw, if any. */
+  lastPreview: string | undefined;
+  previewError: unknown;
+  /** Called with the edit-bibliography dialog's io, if set. */
+  editBibliography: ((io: any) => void | Promise<void>) | undefined;
   private restore: Array<() => void> = [];
 
   install() {
@@ -131,7 +147,12 @@ export class IntegrationHarness {
       _command: string,
       docID: string,
     ) => this.applications[docID];
-    integration.displayDialog = async (url: string, _options: any, io: any) => {
+    integration.displayDialog = async (
+      url: string,
+      options: any,
+      io: any,
+      ...rest: any[]
+    ) => {
       if (url.endsWith("citationDialog.xhtml")) {
         io.citation.citationItems = this.nextItems.map((item) => {
           const cited = Z.Cite.getItem(item.id);
@@ -141,14 +162,22 @@ export class IntegrationHarness {
             itemData: cited.cslItemData,
           };
         });
+        // The citation dialog shows this preview while the user picks.
+        this.previewError = undefined;
         try {
-          await io.previewFn(io.citation);
-        } catch {
-          // The preview is not part of what these tests check.
+          this.lastPreview = await io.previewFn(io.citation);
+        } catch (error) {
+          this.lastPreview = undefined;
+          this.previewError = error;
         }
         io._acceptDeferred.resolve(() => {});
       } else if (url.endsWith("integrationDocPrefs.xhtml")) {
+        if (this.realDocPrefsDialog) {
+          return displayDialog.call(integration, url, options, io, ...rest);
+        }
         Object.assign(io, this.docPrefs);
+      } else if (url.endsWith("editBibliographyDialog.xhtml")) {
+        await this.editBibliography?.(io.wrappedJSObject || io);
       }
     };
     integration.Progress.prototype.show = function () {};
@@ -177,6 +206,7 @@ export class IntegrationHarness {
     styleID: string,
     prefs: Record<string, any> = {},
     outputFormat = "rtf",
+    locale = "en-US",
   ) {
     const application = new DummyApplication(outputFormat);
     const style = Zotero.Styles.get(styleID);
@@ -190,7 +220,7 @@ export class IntegrationHarness {
     };
     data.style = {
       styleID,
-      locale: "en-US",
+      locale,
       hasBibliography: true,
       bibliographyStyleHasBeenSet: true,
     };
@@ -240,6 +270,11 @@ export class IntegrationHarness {
     if (sessionID) {
       delete Z.Integration.sessions[sessionID];
     }
+  }
+
+  /** Alerts the document showed, which is how Zotero reports errors. */
+  alerts(docID: string) {
+    return this.applications[docID].doc.alerts;
   }
 
   /** The visible text of every field, in document order. */
