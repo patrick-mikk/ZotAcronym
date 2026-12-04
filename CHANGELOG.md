@@ -4,6 +4,10 @@ All notable changes to ZotAcronym are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Added
+
+- A built-in table of about 4,700 organizations and the acronyms they use, for smart suggestions in the item pane. For example, "United Nations Children's Fund" gives UNICEF and "Organisation for Economic Co-operation and Development" gives OECD. The table comes from Wikidata (CC0) with a few corrections by hand and ships with the plugin, so no lookup goes online.
+
 ## [0.1.0]
 
 First public version, released first as a beta for testing.

@@ -10,6 +10,11 @@ import {
   getOrganizationCreators,
   setItemAcronym,
 } from "./acronymStore";
+import {
+  knownAcronymsInfo,
+  loadKnownAcronyms,
+  lookupKnownAcronym,
+} from "./knownAcronyms";
 
 export interface DataApi {
   index: AcronymIndex;
@@ -17,6 +22,11 @@ export interface DataApi {
   getItemAcronyms: typeof getItemAcronyms;
   getItemAcronym: typeof getItemAcronym;
   setItemAcronym: typeof setItemAcronym;
+  /** Load the built-in table of known acronyms, once. */
+  loadKnownAcronyms: typeof loadKnownAcronyms;
+  /** Known acronym for a name; undefined until the table has loaded. */
+  lookupKnownAcronym: typeof lookupKnownAcronym;
+  knownAcronymsInfo: typeof knownAcronymsInfo;
 }
 
 /** Create the index and start building it without waiting for the build. */
@@ -29,6 +39,9 @@ export function startDataLayer(): DataApi {
     getItemAcronyms,
     getItemAcronym,
     setItemAcronym,
+    loadKnownAcronyms,
+    lookupKnownAcronym,
+    knownAcronymsInfo,
   };
 }
 

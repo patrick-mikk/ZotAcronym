@@ -1,0 +1,172 @@
+{
+  "_comment": "Hand-curated corrections to the Wikidata table. See docs/KNOWN_ACRONYMS.md. Entries with the id of a Wikidata item replace its acronym and add names; entries without one are added. Names listed here are taken away from every other entry. 'remove' drops Wikidata items, 'removeNames' drops names.",
+  "entries": [
+    {
+      "id": "Q7817",
+      "acronym": "WHO",
+      "names": ["World Health Organization", "World Health Organisation"]
+    },
+    {
+      "id": "Q740308",
+      "acronym": "UNICEF",
+      "names": [
+        "United Nations Children's Fund",
+        "United Nations International Children's Emergency Fund"
+      ]
+    },
+    {
+      "id": "Q7809",
+      "acronym": "UNESCO",
+      "names": [
+        "United Nations Educational, Scientific and Cultural Organization",
+        "United Nations Educational, Scientific and Cultural Organisation"
+      ]
+    },
+    {
+      "id": "Q583725",
+      "acronym": "CDC",
+      "names": [
+        "Centers for Disease Control and Prevention",
+        "Centers for Disease Control"
+      ]
+    },
+    {
+      "id": "Q390551",
+      "acronym": "NIH",
+      "names": ["National Institutes of Health"]
+    },
+    {
+      "id": "Q1967405",
+      "acronym": "NIMH",
+      "names": ["National Institute of Mental Health"]
+    },
+    {
+      "id": "Q466587",
+      "acronym": "APA",
+      "names": ["American Psychological Association"]
+    },
+    {
+      "id": "Q41550",
+      "acronym": "OECD",
+      "names": [
+        "Organisation for Economic Co-operation and Development",
+        "Organization for Economic Co-operation and Development",
+        "Organization for Economic Cooperation and Development"
+      ]
+    },
+    {
+      "id": "Q7804",
+      "acronym": "IMF",
+      "names": ["International Monetary Fund"]
+    },
+    {
+      "id": "Q82151",
+      "acronym": "FAO",
+      "names": [
+        "Food and Agriculture Organization of the United Nations",
+        "Food and Agriculture Organization"
+      ]
+    },
+    {
+      "id": "Q54129",
+      "acronym": "ILO",
+      "names": [
+        "International Labour Organization",
+        "International Labour Organisation",
+        "International Labor Organization"
+      ]
+    },
+    {
+      "id": "Q204344",
+      "acronym": "WFP",
+      "names": ["World Food Programme", "World Food Program"]
+    },
+    {
+      "id": "Q182016",
+      "acronym": "UNEP",
+      "names": [
+        "United Nations Environment Programme",
+        "United Nations Environment Program"
+      ]
+    },
+    {
+      "id": "Q7184",
+      "acronym": "NATO",
+      "names": [
+        "North Atlantic Treaty Organization",
+        "North Atlantic Treaty Organisation"
+      ]
+    },
+    {
+      "id": "Q49330",
+      "acronym": "MSF",
+      "names": ["Médecins Sans Frontières", "Doctors Without Borders"]
+    },
+    {
+      "id": "Q154330",
+      "acronym": "RSF",
+      "names": ["Reporters Without Borders", "Reporters sans frontières"]
+    },
+    {
+      "id": "Q918396",
+      "acronym": "NHS",
+      "names": ["National Health Service"]
+    },
+    {
+      "id": "Q3425168",
+      "acronym": "NICE",
+      "names": [
+        "National Institute for Health and Care Excellence",
+        "National Institute for Health and Clinical Excellence"
+      ]
+    },
+    {
+      "id": "Q460173",
+      "acronym": "EPA",
+      "names": [
+        "United States Environmental Protection Agency",
+        "U.S. Environmental Protection Agency",
+        "US Environmental Protection Agency"
+      ]
+    },
+    {
+      "id": "Q2928428",
+      "acronym": "BLS",
+      "names": ["Bureau of Labor Statistics", "U.S. Bureau of Labor Statistics"]
+    },
+    {
+      "acronym": "SAMHSA",
+      "names": ["Substance Abuse and Mental Health Services Administration"]
+    },
+    {
+      "acronym": "AHRQ",
+      "names": ["Agency for Healthcare Research and Quality"]
+    },
+    {
+      "acronym": "AIHW",
+      "names": ["Australian Institute of Health and Welfare"]
+    },
+    {
+      "acronym": "PHE",
+      "names": ["Public Health England"]
+    },
+    {
+      "acronym": "IEA",
+      "names": ["International Energy Agency"]
+    },
+    {
+      "acronym": "DFID",
+      "names": ["Department for International Development"]
+    },
+    {
+      "acronym": "HMSO",
+      "names": ["Her Majesty's Stationery Office"]
+    }
+  ],
+  "remove": ["Q7164", "Q16843651"],
+  "_removeNotes": {
+    "Q7164": "World Bank: Wikidata gives WB, which is not a usual abbreviation. It is cited by its full name.",
+    "Q16843651": "Advance HE: Wikidata gives HEA, the acronym of the Higher Education Academy it replaced."
+  },
+  "removeNames": []
+}
