@@ -1,0 +1,20 @@
+/*
+ * Settings pane layout. Colours come only from Zotero's theme variables,
+ * so light and dark mode follow the app, as in the Cite pane's style list.
+ */
+
+#zotero-prefpane-zotacronym-table-box {
+  height: 15em;
+}
+
+#zotacronym-organizations .virtualized-table .row.even:not(.selected) {
+  background-color: var(--material-background);
+}
+
+#zotacronym-organizations .virtualized-table .row.odd:not(.selected) {
+  background-color: var(--material-stripe);
+}
+
+.zotacronym-conflict {
+  margin-inline-start: 1em;
+}

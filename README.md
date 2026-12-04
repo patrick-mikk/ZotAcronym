@@ -6,7 +6,7 @@ For example, in APA 7 the first citation reads "(World Health Organization [WHO]
 
 ## Status
 
-Early development. The acronym data layer, the style variants for APA 7 and Chicago author-date and the citation engine adapter are built and tested inside Zotero. The interface (document checkbox, item pane row, settings pane) is in progress, and nothing has been checked by hand in Microsoft Word or Google Docs yet.
+Early development. The acronym data layer, the style variants for APA 7 and Chicago author-date and the citation engine adapter are built and tested inside Zotero. The interface (Document Preferences checkbox, item pane row, settings pane) and the Chicago 18 notes styles are built too. Nothing has been checked by hand in Microsoft Word or Google Docs yet, and the interface has only been viewed on Linux.
 
 - [Plugin build plan](docs/PLUGIN_PLAN.md)
 - [Feasibility test results](docs/PHASE0_RESULTS.md)

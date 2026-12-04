@@ -9,11 +9,14 @@
 
 import { config } from "../../package.json";
 
+import type { IntroducerScope } from "./firstMention";
+
 export const STYLES_URL = `chrome://${config.addonRef}/content/styles/`;
 
 interface ManifestEntry {
   file: string;
   usesIntroducer: boolean;
+  introducerScope?: IntroducerScope;
   bibliographyForm?: string;
 }
 
@@ -30,6 +33,8 @@ export interface Variant {
   introVariable: string;
   /** Whether the style shows the long form at the first mention. */
   usesIntroducer: boolean;
+  /** Which items of the introducing citation show the long form. */
+  introducerScope: IntroducerScope;
   /**
    * The bibliography form for organizations with an acronym, with
    * `{short}` and `{long}` placeholders, if the style has one.
@@ -56,6 +61,9 @@ function validate(value: any): Manifest {
     if (
       typeof entry?.file !== "string" ||
       typeof entry.usesIntroducer !== "boolean" ||
+      (entry.introducerScope !== undefined &&
+        entry.introducerScope !== "citation" &&
+        entry.introducerScope !== "first-item") ||
       (entry.bibliographyForm !== undefined &&
         typeof entry.bibliographyForm !== "string")
     ) {
@@ -112,6 +120,7 @@ export async function getVariant(
     styleID,
     introVariable: loaded.introVariable,
     usesIntroducer: entry.usesIntroducer,
+    introducerScope: entry.introducerScope ?? "citation",
     bibliographyForm: entry.bibliographyForm,
     xml: await xmlPromise,
   };
