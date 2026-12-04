@@ -74,6 +74,18 @@ The `intro-branches` operation tests it with:
 
 Both conditions are needed. The variable marks the introducing item, and `position="first"` limits the long form to that item's first citation. Later citations of the same item, and items that are not introducers, take the `<else>` branch. Set `usesIntroducer: true` in the spec so the plugin does this work for the style.
 
+### Note styles
+
+Note styles usually pick a different macro by position in the citation layout, for example Chicago's `citation-notes-full` (first note, author macro `author-note`) and `citation-notes-shortened-author-title` (later notes, author macro `author-short`). Before writing the spec, read the `<citation>` layout and follow which author macro each position reaches:
+
+- A macro that only first notes reach gets `intro-branches`.
+- A macro that only later notes reach (`position="subsequent"`, which in citeproc-js also covers `ibid` and `ibid-with-locator`) never sees the long form, so plain `insert-after` with the acronym is enough and keeps the diff small.
+- A macro that every note reaches, as `author-short` does in Chicago's shortened notes style, gets `intro-branches`: `position="first"` still picks out the first note.
+
+Check that the macro you patch is not also used by the bibliography or its sort keys, or the bibliography changes too. In the Chicago notes styles the bibliography uses `author-bib` only.
+
+The golden tests must give each citation its own footnote (`noteIndex` 1, 2, 3, ...), as the `cite(..., true)` helper in `test/styles/helpers.ts` does.
+
 ## 6. Generate
 
 ```
@@ -91,7 +103,7 @@ Commit the upstream copy, `SOURCE.json`, the spec and the generated files togeth
 
 ## 7. Add golden tests
 
-Add cases for the new style to `test/styles/variants.test.ts` and run `npm test`, which runs them inside Zotero. At least cover:
+Add a test file for the new style in `test/styles/` (see `chicago.test.ts`), using the helpers in `test/styles/helpers.ts`, which load the variant and answer the engine's acronym lookups without the plugin's own engine adapter. Run `npm test`, which runs them inside Zotero. Compare whole rendered strings where you can. At least cover:
 
 - an organization with an acronym, in a citation and in the reference list;
 - an organization without an acronym, which must be unchanged;

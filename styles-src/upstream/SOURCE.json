@@ -9,6 +9,12 @@
     },
     "chicago-author-date.csl": {
       "sha256": "002fade78d7e4fe9d42936a16b43a8066b097013f6255df40b1bfba6631eff9b"
+    },
+    "chicago-notes-bibliography.csl": {
+      "sha256": "4b6be4bceaf8f3c31b49331c9f9e38c977f666d6ab80e19a2ac8482c7511abeb"
+    },
+    "chicago-shortened-notes-bibliography.csl": {
+      "sha256": "bb6e16b492930fab11581c5407a98fd5a203010944ccb3854e61734f3d27bd4c"
     }
   }
 }
