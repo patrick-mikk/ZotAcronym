@@ -1,13 +1,72 @@
 <linkset>
   <html:link rel="localization" href="__addonRef__-preferences.ftl" />
 </linkset>
-<groupbox>
-  <label><html:h2 data-l10n-id="pref-documents-title"></html:h2></label>
-  <checkbox
-    id="zotero-prefpane-__addonRef__-default-enabled"
-    preference="defaultEnabled"
-    data-l10n-id="pref-default-enabled"
-    native="true"
-  />
-  <description data-l10n-id="pref-default-enabled-description"></description>
-</groupbox>
+<vbox
+  id="zotero-prefpane-__addonRef__"
+  onload="Zotero.__addonInstance__.hooks.onPrefsEvent('load', { window })"
+>
+  <groupbox>
+    <label><html:h2 data-l10n-id="pref-documents-title"></html:h2></label>
+    <checkbox
+      id="zotero-prefpane-__addonRef__-default-enabled"
+      preference="defaultEnabled"
+      data-l10n-id="pref-default-enabled"
+      native="true"
+    />
+    <description data-l10n-id="pref-default-enabled-description"></description>
+  </groupbox>
+
+  <groupbox
+    id="zotero-prefpane-__addonRef__-library"
+    aria-labelledby="zotero-prefpane-__addonRef__-library-title"
+  >
+    <label
+      ><html:h2
+        id="zotero-prefpane-__addonRef__-library-title"
+        data-l10n-id="pref-library-title"
+        data-l10n-args='{"library": ""}'
+      ></html:h2
+    ></label>
+    <description data-l10n-id="pref-library-description"></description>
+    <description
+      id="zotero-prefpane-__addonRef__-empty"
+      data-l10n-id="pref-library-empty"
+      hidden="true"
+    ></description>
+    <separator class="thin" />
+    <hbox
+      id="zotero-prefpane-__addonRef__-table-box"
+      class="virtualized-table-container"
+    >
+      <html:div id="__addonRef__-organizations" />
+    </hbox>
+    <separator class="thin" />
+    <hbox id="zotero-prefpane-__addonRef__-actions" align="center">
+      <button
+        id="zotero-prefpane-__addonRef__-apply"
+        data-l10n-id="pref-library-apply-select"
+        disabled="true"
+      />
+    </hbox>
+    <description
+      id="zotero-prefpane-__addonRef__-status"
+      role="status"
+      hidden="true"
+    ></description>
+  </groupbox>
+
+  <groupbox
+    id="zotero-prefpane-__addonRef__-conflicts"
+    aria-labelledby="zotero-prefpane-__addonRef__-conflicts-title"
+    hidden="true"
+  >
+    <label
+      ><html:h2
+        id="zotero-prefpane-__addonRef__-conflicts-title"
+        data-l10n-id="pref-conflicts-title"
+      ></html:h2
+    ></label>
+    <description data-l10n-id="pref-conflicts-description"></description>
+    <vbox id="zotero-prefpane-__addonRef__-conflict-list" />
+  </groupbox>
+</vbox>
