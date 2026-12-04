@@ -1,4 +1,5 @@
 import { startDataLayer, stopDataLayer } from "./data";
+import { startEngine, stopEngine } from "./engine";
 import { registerPrefsPane, unregisterPrefsPane } from "./ui/prefsPane";
 import { initLocale } from "./utils/locale";
 import { createZToolkit } from "./utils/ztoolkit";
@@ -23,6 +24,10 @@ async function onStartup() {
   // The index builds in the background, so startup does not wait for it.
   addon.api.data = startDataLayer();
 
+  // Wraps Zotero's word processor integration. Rendering reads acronyms
+  // only from the cited items' own data, not from the library index.
+  addon.api.engine = await startEngine();
+
   await registerPrefsPane();
 
   await Promise.all(
@@ -44,6 +49,8 @@ async function onMainWindowUnload(_win: Window): Promise<void> {
 }
 
 function onShutdown(): void {
+  stopEngine();
+  delete addon.api.engine;
   stopDataLayer(addon.api.data);
   delete addon.api.data;
   unregisterPrefsPane();
