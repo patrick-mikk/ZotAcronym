@@ -88,6 +88,47 @@ export function itemOrganizations(item: CslItemLike | undefined): string[] {
   return [...names];
 }
 
+/** The acronym lines in an item's CSL JSON `note`, organization to acronym. */
+export function itemAcronyms(
+  item: CslItemLike | undefined,
+): Map<string, string> {
+  return parseAcronyms(typeof item?.note === "string" ? item.note : undefined);
+}
+
+/**
+ * Everything the plugin reads from one item. Kept per item so that the
+ * adapter can reuse it while the item is unchanged.
+ */
+export interface ItemFacts {
+  organizations: string[];
+  acronyms: ReadonlyMap<string, string>;
+}
+
+export function itemFacts(item: CslItemLike | undefined): ItemFacts {
+  return {
+    organizations: itemOrganizations(item),
+    acronyms: itemAcronyms(item),
+  };
+}
+
+/**
+ * Merge per-item acronym maps, given in document order, into the document
+ * map. The first line seen for an organization wins.
+ */
+export function mergeAcronyms(
+  maps: Iterable<ReadonlyMap<string, string>>,
+): Map<string, string> {
+  const acronyms = new Map<string, string>();
+  for (const map of maps) {
+    for (const [organization, acronym] of map) {
+      if (!acronyms.has(organization)) {
+        acronyms.set(organization, acronym);
+      }
+    }
+  }
+  return acronyms;
+}
+
 /**
  * Build the document map, organization to acronym, from the acronym lines
  * in each item's CSL JSON `note`. Items must come in document order. The
@@ -96,16 +137,7 @@ export function itemOrganizations(item: CslItemLike | undefined): string[] {
 export function collectDocumentAcronyms(
   items: Iterable<CslItemLike | undefined>,
 ): Map<string, string> {
-  const acronyms = new Map<string, string>();
-  for (const item of items) {
-    const note = typeof item?.note === "string" ? item.note : undefined;
-    for (const [organization, acronym] of parseAcronyms(note)) {
-      if (!acronyms.has(organization)) {
-        acronyms.set(organization, acronym);
-      }
-    }
-  }
-  return acronyms;
+  return mergeAcronyms(Array.from(items, itemAcronyms));
 }
 
 /**

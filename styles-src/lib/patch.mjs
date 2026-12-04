@@ -61,6 +61,12 @@ export const INTRO_VARIABLE = "zotacronym-intro";
  *   first (for note styles, which print each work separately).
  * @property {string} [bibliographyForm] Template for the engine's
  *   `institution-entire` lookup, with `{short}` and `{long}` placeholders.
+ * @property {string} [webpageKeyVariable] Item variable whose presence
+ *   makes upstream print its own key after the author of a webpage without
+ *   a publisher. Where `bibliographyForm` already gives the key (the
+ *   author is an organization with an acronym), the engine leaves this
+ *   variable out of its private copy of the item, so the key is not
+ *   printed twice.
  * @property {Array<InsertAfterPatch | IntroBranchesPatch>} patches
  */
 
@@ -425,6 +431,9 @@ export function manifest(specs) {
         : {}),
       ...(spec.bibliographyForm
         ? { bibliographyForm: spec.bibliographyForm }
+        : {}),
+      ...(spec.webpageKeyVariable
+        ? { webpageKeyVariable: spec.webpageKeyVariable }
         : {}),
     };
   }

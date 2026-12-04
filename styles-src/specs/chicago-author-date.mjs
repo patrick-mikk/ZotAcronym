@@ -7,13 +7,16 @@ import { ENTIRE, SHORT } from "./institution.mjs";
  *
  * Upstream also prints "(Container Title)" after the author of a webpage
  * that has a short container title and no publisher, as a key to an author
- * given as an abbreviation (CMOS18 13.127). The variant leaves that alone:
- * the style cannot tell whether the plugin knows an acronym, so dropping
- * the key would also change organizations without one. Zotero has no
- * webpage field for a short container title, so the key only appears when
- * the user sets one in Extra, and then reads "WHO (World Health
- * Organization) (World Health Organization)". Such users should remove the
- * Extra line once the acronym line is there.
+ * given as an abbreviation (CMOS18 13.127), and then leaves the container
+ * title out of the source. Zotero has no webpage field for a short
+ * container title, so this only happens when the user sets one in Extra.
+ * With an acronym the plugin already gives the key, which would read "WHO
+ * (World Health Organization) (World Health Organization)". The style
+ * cannot tell whether the plugin knows an acronym, so instead the engine
+ * leaves `container-title-short` out of its private copy of such a webpage
+ * (`webpageKeyVariable`). The entry then reads like any other webpage:
+ * "WHO (World Health Organization). 2023. “Title.” Site Name. URL."
+ * Organizations without an acronym keep upstream's key.
  *
  * @type {import("../lib/patch.mjs").StyleSpec}
  */
@@ -25,6 +28,7 @@ export default {
   // Supplied at runtime rather than written into the style: parentheses in
   // the style would also wrap organizations that have no acronym.
   bibliographyForm: "{short} ({long})",
+  webpageKeyVariable: "container-title-short",
   patches: [
     {
       operation: "insert-after",
