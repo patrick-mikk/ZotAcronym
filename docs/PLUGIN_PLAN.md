@@ -1,6 +1,6 @@
 # ZotAcronym plugin build plan
 
-Status: 4 December 2026. Phases 0 to 2 are done: the data layer, the generated style variants for APA 7 and Chicago author-date, and the engine adapter are built and tested inside Zotero. See [PHASE0_RESULTS.md](PHASE0_RESULTS.md) for the feasibility results. Phases 3 (interface) and 4 (Chicago 18, including the two notes styles) are built and tested the same way. The notes behaviour is still a proposal awaiting confirmation. Nothing has been checked by hand in Microsoft Word or Google Docs yet, and the interface has only been viewed on Linux.
+Status: 4 December 2026. Phases 0 to 4 are done: the data layer, the style variants for APA 7 and the three Chicago 18 styles, the engine adapter and the interface are built and tested inside Zotero. See [PHASE0_RESULTS.md](PHASE0_RESULTS.md) for the feasibility results. Phase 5 hardening that can be automated is done too, see [HARDENING_RESULTS.md](HARDENING_RESULTS.md). The release is prepared but not published (Phase 6 below). The notes behaviour is documented in the README as a convention chosen by the plugin, and section 10 still asks for confirmation. Nothing has been checked by hand in Microsoft Word, LibreOffice or Google Docs yet, and the interface has only been viewed on Linux.
 
 ## 1. Goal
 
@@ -83,7 +83,7 @@ zotacronym/
 
 ### 4.2 Engine adapter
 
-This is the part that makes citations change. It wraps three functions on `Zotero.Integration.Session`. Each wrapper calls the original, restores it on shutdown, and falls back to Zotero's normal behaviour if anything throws. A plugin bug must never break someone's document.
+This is the part that makes citations change. It wraps four functions on `Zotero.Integration.Session`. Each wrapper calls the original, restores it on shutdown, and falls back to Zotero's normal behaviour if anything throws. A plugin bug must never break someone's document.
 
 | Wrapped function                                                         | What our wrapper does                                                                                                                                                                            |
 | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -151,7 +151,11 @@ The fallback design was not needed.
 
 **Phase 5. Hardening.** Word on Windows and macOS, Google Docs in Chrome and Firefox, LibreOffice. Collaborator without the plugin. Zotero's delayed citation update mode. A 500-citation document for speed. Keyboard and screen reader checks.
 
-**Phase 6. Release.** Signed-off release build, update manifest, user guide, listing on Zotero's plugin page, forum announcement.
+**Phase 6. Release. Prepared, not published.** Signed-off release build, update manifest, user guide, listing on Zotero's plugin page, forum announcement.
+
+- Prepared in the repository: the release pipeline was checked and the release notes now come from `CHANGELOG.md`; the plugin's own icon replaces the template placeholder; the README is a user guide; [RELEASING.md](RELEASING.md) lists the release steps; [MANUAL_TESTS.md](MANUAL_TESTS.md) is the hand test plan; `CHANGELOG.md` describes 0.1.0; drafts for the forum post and the plugin directory are in [release/](release/).
+- Still needs a person: run the manual tests in Word on Windows and macOS, Google Docs in Chrome and Firefox, and LibreOffice, including light and dark mode on Windows and macOS; fix or document what fails; tag and publish `0.1.0-beta.1` as a pre-release following RELEASING.md; check the published xpi and update manifest; post the forum announcement.
+- Zotero has no official plugin directory to submit to yet (its plugins page says one is planned). See [release/PLUGIN_DIRECTORY.md](release/PLUGIN_DIRECTORY.md) for what was found and the community lists.
 
 ## 7. Testing
 

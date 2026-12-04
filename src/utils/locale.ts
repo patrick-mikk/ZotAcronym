@@ -18,26 +18,15 @@ function initLocale() {
 }
 
 /**
- * Get locale string, see https://firefox-source-docs.mozilla.org/l10n/fluent/tutorial.html#fluent-translation-list-ftl
- * @param localString ftl key
- * @param options.branch branch name
- * @param options.args args
+ * Get a string from addon.ftl, see
+ * https://firefox-source-docs.mozilla.org/l10n/fluent/tutorial.html
+ * @param localString message ID, without the plugin prefix
+ * @param options.branch attribute name, to read an attribute instead
+ * @param options.args Fluent arguments
  * @example
- * ```ftl
- * # addon.ftl
- * addon-static-example = This is default branch!
- *     .branch-example = This is a branch under addon-static-example!
- * addon-dynamic-example =
-    { $count ->
-        [one] I have { $count } apple
-       *[other] I have { $count } apples
-    }
- * ```
  * ```js
- * getString("addon-static-example"); // This is default branch!
- * getString("addon-static-example", { branch: "branch-example" }); // This is a branch under addon-static-example!
- * getString("addon-dynamic-example", { args: { count: 1 } }); // I have 1 apple
- * getString("addon-dynamic-example", { args: { count: 2 } }); // I have 2 apples
+ * getString("item-pane-acronym-error-title");
+ * getString("item-pane-acronym-error-other", { args: { message } });
  * ```
  */
 function getString(localString: FluentMessageId): string;

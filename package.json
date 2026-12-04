@@ -2,7 +2,7 @@
   "name": "zotacronym",
   "type": "module",
   "version": "0.1.0",
-  "description": "Zotero plugin that uses acronyms for organization authors in Word and Google Docs citations, following each citation style's own rules.",
+  "description": "Cites organization authors by their acronym, such as WHO for World Health Organization, in Word, LibreOffice and Google Docs, following each citation style's own rules.",
   "config": {
     "addonName": "ZotAcronym",
     "addonID": "zotacronym@patrick-mikk.github.io",

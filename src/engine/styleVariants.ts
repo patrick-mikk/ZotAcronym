@@ -5,6 +5,15 @@
  * forms the style file cannot express. Both the manifest and the variant
  * XML are read once from the plugin's chrome URL and cached. Variants are
  * never installed into the user's style list.
+ *
+ * A variant is chosen by style ID alone. If the user edited the installed
+ * style without giving it a new ID, the variant (built from the official
+ * style) is used instead while the setting is on, and the edits do not
+ * show. That matches how Zotero itself treats a style under an official ID:
+ * its automatic style updates replace such a style with the official one
+ * whenever the official one is newer. No check of the installed file can
+ * tell an edit apart from an official update, so none is made; the limit
+ * is documented in docs/HARDENING_RESULTS.md.
  */
 
 import { config } from "../../package.json";
@@ -18,6 +27,7 @@ interface ManifestEntry {
   usesIntroducer: boolean;
   introducerScope?: IntroducerScope;
   bibliographyForm?: string;
+  webpageKeyVariable?: string;
 }
 
 interface Manifest {
@@ -40,6 +50,12 @@ export interface Variant {
    * `{short}` and `{long}` placeholders, if the style has one.
    */
   bibliographyForm?: string;
+  /**
+   * Left out of the engine's copy of a webpage without a publisher whose
+   * author organization has an acronym, because bibliographyForm already
+   * gives the key that upstream prints when it is present.
+   */
+  webpageKeyVariable?: string;
   /** The variant style XML. */
   xml: string;
 }
@@ -65,7 +81,9 @@ function validate(value: any): Manifest {
         entry.introducerScope !== "citation" &&
         entry.introducerScope !== "first-item") ||
       (entry.bibliographyForm !== undefined &&
-        typeof entry.bibliographyForm !== "string")
+        typeof entry.bibliographyForm !== "string") ||
+      (entry.webpageKeyVariable !== undefined &&
+        typeof entry.webpageKeyVariable !== "string")
     ) {
       throw new Error(`variants.json entry for ${styleID} is malformed`);
     }
@@ -122,6 +140,7 @@ export async function getVariant(
     usesIntroducer: entry.usesIntroducer,
     introducerScope: entry.introducerScope ?? "citation",
     bibliographyForm: entry.bibliographyForm,
+    webpageKeyVariable: entry.webpageKeyVariable,
     xml: await xmlPromise,
   };
 }
