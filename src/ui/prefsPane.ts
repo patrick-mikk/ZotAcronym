@@ -15,7 +15,9 @@ export async function registerPrefsPane() {
     src: rootURI + "content/preferences.xhtml",
     stylesheets: [rootURI + "content/preferences.css"],
     label: getString("prefs-title"),
-    image: `chrome://${addon.data.config.addonRef}/content/icons/favicon.png`,
+    // Single-colour icon that takes the sidebar's text colour, like
+    // Zotero's own pane icons, so it follows light, dark and selected states.
+    image: `chrome://${addon.data.config.addonRef}/content/icons/pane.svg`,
   });
 }
 
