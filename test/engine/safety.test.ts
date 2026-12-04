@@ -24,7 +24,12 @@ const STANDARD = [
 ];
 const ACRONYMS = ["(World Health Organization [WHO], 2020)", "(WHO, 2020)"];
 
-const WRAPPED = ["setData", "setDocPrefs", "_updateCitations"] as const;
+const WRAPPED = [
+  "setData",
+  "setDocPrefs",
+  "_updateCitations",
+  "restoreProcessorState",
+] as const;
 
 function sessionMethods() {
   const Session = Z.Integration.Session.prototype;

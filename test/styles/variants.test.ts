@@ -61,6 +61,7 @@ describe("style variants", function () {
         file: "chicago-author-date.csl",
         usesIntroducer: false,
         bibliographyForm: "{short} ({long})",
+        webpageKeyVariable: "container-title-short",
       },
       [CHICAGO_NOTES]: {
         file: "chicago-notes-bibliography.csl",
