@@ -1,0 +1,14 @@
+{
+  "repository": "https://github.com/citation-style-language/styles",
+  "commit": "aed269c44672cdb8e1678778b98da81111523a43",
+  "fetched": "2026-12-04",
+  "license": "CC BY-SA 3.0",
+  "files": {
+    "apa.csl": {
+      "sha256": "3917def5fc951b104d64216c3373096042368b9704ba269ca83c14ebaba889fc"
+    },
+    "chicago-author-date.csl": {
+      "sha256": "002fade78d7e4fe9d42936a16b43a8066b097013f6255df40b1bfba6631eff9b"
+    }
+  }
+}

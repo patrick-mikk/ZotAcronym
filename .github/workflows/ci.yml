@@ -18,6 +18,8 @@ jobs:
         uses: zotero-plugin-dev/workflows/setup-js@main
       - name: Run Lint
         run: npm run lint:check
+      - name: Check generated style variants
+        run: npm run styles:check
 
   build:
     runs-on: ubuntu-latest
