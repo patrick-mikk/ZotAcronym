@@ -8,17 +8,25 @@
  * which author an acronym belongs to. People are not listed, since only
  * organizations get acronyms.
  *
- * A field is saved when it loses focus or Enter is pressed, like Zotero's
- * own fields. Escape restores the stored value. Clearing a field removes
- * that organization's line from Extra. Lines for organizations that are no
- * longer creators are left alone.
+ * One organization has one acronym in a library. A field is saved when it
+ * loses focus or Enter is pressed, like Zotero's own fields, and the
+ * acronym is written to every item in the library that has the
+ * organization as an author, replacing a different acronym. Clearing a
+ * field removes the organization's line from all of them. Escape restores
+ * the stored value. Lines for organizations that are no longer creators
+ * are left alone.
  *
- * The section never writes anything on its own: an acronym the library
- * index knows for the organization is not filled in.
+ * When the shown item has no acronym for an organization, its empty field
+ * shows a suggestion as placeholder text, in italics: the acronym the
+ * organization has elsewhere in the library, a built-in one, or initials
+ * from the name. Pressing Enter in the empty field uses the suggestion.
+ * Leaving the field any other way writes nothing, so the section never
+ * writes anything on its own.
  */
 
 import { config } from "../../package.json";
 import type { DataApi } from "../data";
+import type { AcronymSuggestion } from "../data/suggestAcronym";
 import { getLocaleID, getString } from "../utils/locale";
 
 /** Pane ID before Zotero prefixes it with the plugin ID. */
@@ -41,6 +49,8 @@ let observerID: string | null = null;
 export interface FieldSaveResult {
   /** Whether the item was saved. */
   saved: boolean;
+  /** How many items in the library were changed, the shown one included. */
+  count?: number;
   /** Why nothing was saved, if the value could not be used. */
   error?: Error;
 }
@@ -59,6 +69,8 @@ interface SectionView {
   renderedItemID?: number;
   /** The last save started from this section, for tests. */
   saving: Promise<FieldSaveResult>;
+  /** Suggestions being looked up for the last render, for tests. */
+  suggesting: Promise<void>;
   setEnabled(enabled: boolean): void;
   refresh(): Promise<void>;
 }
@@ -71,6 +83,8 @@ export interface SectionTestHooks {
   readonly item: Zotero.Item | undefined;
   /** The last save started from this section. */
   readonly saving: Promise<FieldSaveResult>;
+  /** Resolves when the suggestions of the last render are shown. */
+  readonly suggesting: Promise<void>;
   /** Save a value for one organization, as leaving its field would. */
   save(organization: string, value: string): Promise<FieldSaveResult>;
 }
@@ -101,6 +115,7 @@ export function registerAcronymSection(): void {
         tabType: props.tabType,
         editable: props.editable,
         saving: Promise.resolve({ saved: false }),
+        suggesting: Promise.resolve(),
         setEnabled: props.setEnabled,
         refresh: props.refresh,
       };
@@ -257,15 +272,96 @@ function renderRows(view: SectionView): void {
     );
     view.renderedItemID = item.id;
   }
+  const lookups: Promise<void>[] = [];
   for (const row of container.children as HTMLCollectionOf<HTMLElement>) {
     const field = fieldOf(row);
+    const organization = organizationOf(row);
+    const stored = acronyms.get(organization);
     field.readOnly = readOnly;
+    if (!field.focused) {
+      field.value = stored ?? "";
+    }
+    if (readOnly || stored) {
+      // Drop the result of a lookup that is still running.
+      delete row.dataset.suggestionRequest;
+      showSuggestion(row, undefined, readOnly);
+    } else {
+      lookups.push(lookUpSuggestion(view, item, row));
+    }
+  }
+  view.suggesting = Promise.all(lookups).then(() => {});
+}
+
+/** Find the suggestion for a row and show it, unless the row moved on. */
+async function lookUpSuggestion(
+  view: SectionView,
+  item: Zotero.Item,
+  row: HTMLElement,
+): Promise<void> {
+  const organization = organizationOf(row);
+  const token = String(++suggestionRequests);
+  row.dataset.suggestionRequest = token;
+  let suggestion: AcronymSuggestion | undefined;
+  try {
+    const data = dataApi();
+    // The index follows the notifier too. Let it catch up with the edit
+    // that caused this render.
+    await data.index.flush();
+    suggestion = await data.suggestAcronym(item.libraryID, organization);
+  } catch (e) {
+    Zotero.logError(e as Error);
+  }
+  if (
+    row.dataset.suggestionRequest !== token ||
+    view.item !== item ||
+    !row.isConnected
+  ) {
+    return;
+  }
+  delete row.dataset.suggestionRequest;
+  const field = fieldOf(row);
+  // The item may have got an acronym while the lookup ran.
+  if (field.readOnly || dataApi().getItemAcronym(item, organization)) {
+    showSuggestion(row, undefined, field.readOnly);
+  } else {
+    showSuggestion(row, suggestion, false);
+  }
+}
+
+let suggestionRequests = 0;
+
+/**
+ * Show a suggestion as the placeholder of an empty field, or the usual
+ * placeholder without one. Screen readers get the suggestion as the
+ * field's description.
+ */
+function showSuggestion(
+  row: HTMLElement,
+  suggestion: AcronymSuggestion | undefined,
+  readOnly: boolean,
+): void {
+  const field = fieldOf(row);
+  const input = field.querySelector("input");
+  if (suggestion) {
+    row.dataset.suggestion = suggestion.acronym;
+    row.dataset.suggestionSource = suggestion.source;
+    field.setAttribute("suggested", "true");
+    field.placeholder = suggestion.acronym;
+    const description = getString(
+      `item-pane-acronym-suggestion-${suggestion.source}`,
+      { args: { acronym: suggestion.acronym } },
+    );
+    input?.setAttribute("aria-description", description);
+    input?.setAttribute("title", description);
+  } else {
+    delete row.dataset.suggestion;
+    delete row.dataset.suggestionSource;
+    field.removeAttribute("suggested");
     field.placeholder = readOnly
       ? ""
       : getString("item-pane-acronym-placeholder");
-    if (!field.focused) {
-      field.value = acronyms.get(organizationOf(row)) ?? "";
-    }
+    input?.removeAttribute("aria-description");
+    input?.removeAttribute("title");
   }
 }
 
@@ -289,6 +385,28 @@ function createRow(view: SectionView, organization: string): HTMLElement {
   field.addEventListener("blur", () => {
     void saveField(view, organization, field);
   });
+  // Enter in an empty field with a suggestion uses the suggestion. This
+  // runs before the field's own Enter handling, which then leaves the
+  // field and so saves it.
+  field.addEventListener(
+    "keydown",
+    (event: KeyboardEvent) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        confirmed.add(field);
+      }
+      const suggestion = row.dataset.suggestion;
+      if (
+        event.key === "Enter" &&
+        !event.shiftKey &&
+        suggestion &&
+        !field.readOnly &&
+        !inputOf(field)?.value.trim()
+      ) {
+        field.value = suggestion;
+      }
+    },
+    true,
+  );
   // The field is inside a custom element, so the label cannot point to it
   // with `for`. Clicking the name focuses the field instead.
   label.addEventListener("click", () => field.focus());
@@ -296,6 +414,9 @@ function createRow(view: SectionView, organization: string): HTMLElement {
   row.append(label, field);
   return row;
 }
+
+/** Fields left with Enter, as opposed to Tab or a click elsewhere. */
+const confirmed = new WeakSet<EditableText>();
 
 /** Save what a field holds, when the user leaves it. */
 function saveField(
@@ -308,8 +429,9 @@ function saveField(
     return view.saving;
   }
   const value = field.value;
+  const confirm = confirmed.delete(field);
   view.saving = view.saving.then(async () => {
-    const result = await saveAcronym(item, organization, value);
+    const result = await saveAcronym(item, organization, value, confirm);
     if (view.item === item && !field.focused) {
       // Show the stored value: trimmed, or the old one after an error.
       field.value = dataApi().getItemAcronym(item, organization) ?? "";
@@ -320,18 +442,25 @@ function saveField(
 }
 
 /**
- * Set, change or remove one organization's acronym on an item, and tell
- * the user if that failed.
+ * Set, change or remove one organization's acronym on every item in the
+ * item's library, and tell the user how that went.
  */
 async function saveAcronym(
   item: Zotero.Item,
   organization: string,
   value: string,
+  confirm = false,
 ): Promise<FieldSaveResult> {
   const data = dataApi();
   const acronym = value.trim();
-  if ((data.getItemAcronym(item, organization) ?? "") === acronym) {
-    return { saved: false };
+  const before = data.getItemAcronym(item, organization) ?? "";
+  if (before === acronym) {
+    // Enter on an unchanged acronym still settles a conflict, giving every
+    // item the acronym shown. Leaving the field otherwise changes nothing.
+    const usage = data.index.getAcronymUsage(item.libraryID, organization);
+    if (!(confirm && acronym && !item.deleted && usage.length > 1)) {
+      return { saved: false };
+    }
   }
   try {
     if (/[=\r\n]/.test(acronym)) {
@@ -339,9 +468,29 @@ async function saveAcronym(
         `Acronym for ${organization} must not contain '=' or a line break`,
       );
     }
-    return {
-      saved: await data.setItemAcronym(item, organization, acronym || null),
-    };
+    if (item.deleted) {
+      // Items in the trash are not part of the library's acronyms.
+      const saved = await data.setItemAcronym(
+        item,
+        organization,
+        acronym || null,
+      );
+      return { saved, count: saved ? 1 : 0 };
+    }
+    const count = await data.index.setForOrganization(
+      item.libraryID,
+      organization,
+      acronym || null,
+    );
+    const shownChanged =
+      before !== acronym &&
+      (data.getItemAcronym(item, organization) ?? "") === acronym;
+    // Only worth a message when more than the shown item changed.
+    if (count > (shownChanged ? 1 : 0)) {
+      showSaved(organization, acronym, count);
+    }
+    const saved = count > 0;
+    return { saved, count };
   } catch (e) {
     const error = e instanceof Error ? e : new Error(String(e));
     showSaveError(error);
@@ -370,6 +519,23 @@ function showSaveError(error: Error): void {
   progress.startCloseTimer(8000);
 }
 
+/** Tell the user that other items changed too. */
+function showSaved(organization: string, acronym: string, count: number): void {
+  const progress = new Zotero.ProgressWindow({ closeOnClick: true });
+  progress.changeHeadline(getString("item-pane-acronym-saved-title"));
+  progress.addDescription(
+    acronym
+      ? getString("item-pane-acronym-saved", {
+          args: { acronym, count, organization },
+        })
+      : getString("item-pane-acronym-removed", {
+          args: { count, organization },
+        }),
+  );
+  progress.show();
+  progress.startCloseTimer(4000);
+}
+
 function testHooks(view: SectionView): SectionTestHooks {
   return {
     get item() {
@@ -377,6 +543,9 @@ function testHooks(view: SectionView): SectionTestHooks {
     },
     get saving() {
       return view.saving;
+    },
+    get suggesting() {
+      return view.suggesting;
     },
     save(organization: string, value: string) {
       const row = [
@@ -406,6 +575,10 @@ interface EditableText extends XULElement {
 
 function organizationOf(row: HTMLElement): string {
   return row.dataset.organization ?? "";
+}
+
+function inputOf(field: EditableText): HTMLInputElement | null {
+  return field.querySelector("input");
 }
 
 function fieldOf(row: HTMLElement): EditableText {

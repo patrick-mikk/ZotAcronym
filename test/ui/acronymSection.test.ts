@@ -19,11 +19,12 @@ type SectionOption = {
   onRender(props: object): void;
 };
 
-type SaveResult = { saved: boolean; error?: Error };
+type SaveResult = { saved: boolean; count?: number; error?: Error };
 
 type TestHooks = {
   item: Zotero.Item | undefined;
   saving: Promise<SaveResult>;
+  suggesting: Promise<void>;
   save(organization: string, value: string): Promise<SaveResult>;
 };
 
@@ -264,8 +265,18 @@ describe("author acronyms section", function () {
         plain(input.getAttribute("aria-label")),
         `Acronym for ${name}`,
       );
-      assert.equal(input.placeholder, "Add acronym…");
     }
+    // Fields with an acronym have the usual placeholder, the empty one a
+    // suggestion.
+    await hooks().suggesting;
+    for (const name of [ORG, THIRD]) {
+      assert.equal(
+        field(name).querySelector("input").placeholder,
+        "Add acronym…",
+      );
+      assert.isFalse(field(name).hasAttribute("suggested"));
+    }
+    assert.isTrue(field(OTHER).hasAttribute("suggested"));
     // The collapsed header names the acronyms.
     const head = sectionElement()!.querySelector("collapsible-section") as any;
     assert.equal(head.summary, "SO, ST");
@@ -424,12 +435,192 @@ describe("author acronyms section", function () {
     await waitFor(() => sectionElement()!.hidden, "section hidden again");
   });
 
-  it("does not fill in an acronym known elsewhere in the library", async function () {
-    await createItem([org(THIRD)], line(THIRD, "ST"));
-    const item = await createItem([org(THIRD)]);
+  /** The suggestion state of a field, once suggestions are shown. */
+  async function suggestion(organization: string) {
+    await hooks().suggesting;
+    const target = field(organization);
+    const input = target.querySelector("input") as HTMLInputElement;
+    return {
+      value: target.value as string,
+      suggested: target.hasAttribute("suggested") as boolean,
+      placeholder: input.placeholder,
+      description: plain(input.getAttribute("aria-description")),
+    };
+  }
+
+  /** A fresh organization name, so other tests' acronyms do not count. */
+  function freshName(words: string): string {
+    return `${words} ${Zotero.Utilities.randomString(6, "abcdefghijklmnopqrstuvwxyz")}`;
+  }
+
+  it("suggests the acronym used elsewhere in the library without writing it", async function () {
+    const name = freshName("Library Suggestion Board");
+    await createItem([org(name)], line(name, "LSB-X"));
+    const item = await createItem([org(name)]);
     await dataApi().index.flush();
     await show(item);
-    assert.deepEqual(rowSummary(), [{ label: THIRD, value: "" }]);
+    assert.deepEqual(await suggestion(name), {
+      value: "",
+      suggested: true,
+      placeholder: "LSB-X",
+      description:
+        "Suggested acronym: LSB-X, used on other items in this library. Press Enter to use it.",
+    });
+    assert.deepEqual(rowSummary(), [{ label: name, value: "" }]);
     assert.equal(item.getField("extra"), "");
+    // The collapsed header shows only saved acronyms.
+    const head = sectionElement()!.querySelector("collapsible-section") as any;
+    assert.equal(head.summary, "");
+  });
+
+  it("suggests initials when the library has no acronym", async function () {
+    const name = freshName("Generated Suggestion Board");
+    const item = await createItem([org(name)]);
+    await show(item);
+    const expected = `GSB${name.slice(-6, -5).toUpperCase()}`;
+    assert.deepEqual(await suggestion(name), {
+      value: "",
+      suggested: true,
+      placeholder: expected,
+      description: `Suggested acronym: ${expected}, made from the initials of the name. Press Enter to use it.`,
+    });
+    assert.equal(item.getField("extra"), "");
+  });
+
+  it("has no suggestion for a one-word name", async function () {
+    const name = `Reuters${Zotero.Utilities.randomString(6, "abcdefghijklmnopqrstuvwxyz")}`;
+    const item = await createItem([org(name)]);
+    await show(item);
+    assert.deepEqual(await suggestion(name), {
+      value: "",
+      suggested: false,
+      placeholder: "Add acronym…",
+      description: "",
+    });
+  });
+
+  it("uses the suggestion on Enter, for every item by the organization", async function () {
+    const name = freshName("Accepted Suggestion Board");
+    const first = await createItem([org(name)], line(name, "ASB"));
+    const second = await createItem([org(name), person], "DOI: 10.1/s");
+    const item = await createItem([org(name)]);
+    await dataApi().index.flush();
+    await show(item);
+    assert.equal((await suggestion(name)).placeholder, "ASB");
+
+    const result = await type(name, "");
+    assert.deepInclude(result, { saved: true, count: 2 });
+    assert.equal(item.getField("extra"), line(name, "ASB"));
+    assert.equal(second.getField("extra"), `DOI: 10.1/s\n${line(name, "ASB")}`);
+    assert.equal(first.getField("extra"), line(name, "ASB"));
+    assert.equal(field(name).value, "ASB");
+    await waitFor(
+      () => !field(name).hasAttribute("suggested"),
+      "no suggestion",
+    );
+  });
+
+  it("uses a generated suggestion on Enter", async function () {
+    const name = freshName("Initials Accepted Board");
+    const item = await createItem([org(name)]);
+    await show(item);
+    const expected = (await suggestion(name)).placeholder;
+    assert.match(expected, /^IAB/);
+    assert.isTrue((await type(name, "")).saved);
+    assert.equal(item.getField("extra"), line(name, expected));
+  });
+
+  it("writes nothing when a suggested field is left with Escape or a click", async function () {
+    const name = freshName("Ignored Suggestion Board");
+    await createItem([org(name)], line(name, "ISB"));
+    const item = await createItem([org(name)]);
+    await dataApi().index.flush();
+    await show(item);
+    assert.equal((await suggestion(name)).placeholder, "ISB");
+
+    assert.isFalse((await type(name, "", "Escape")).saved);
+    assert.equal(item.getField("extra"), "");
+
+    // Leaving the field another way, as Tab or a click elsewhere would.
+    const target = field(name);
+    win().focus();
+    target.focus();
+    await waitFor(() => target.focused, "focused field");
+    target.blur();
+    assert.isFalse((await hooks().saving).saved);
+    assert.equal(item.getField("extra"), "");
+    assert.isTrue(field(name).hasAttribute("suggested"));
+  });
+
+  it("writes an edited acronym to every item by the organization", async function () {
+    const name = freshName("Edited Everywhere Board");
+    const other = freshName("Untouched Board");
+    const same = await createItem([org(name)], line(name, "EEB"));
+    const different = await createItem(
+      [org(name), org(other)],
+      `${line(name, "E.E.B.")}\n${line(other, "UB")}`,
+    );
+    const bare = await createItem([org(name)]);
+    const trashed = await createItem([org(name)], line(name, "EEB"));
+    await Zotero.Items.trashTx([trashed.id]);
+    await show(same);
+
+    const progress = Zotero.ProgressWindow;
+    const messages: string[] = [];
+    (Zotero as any).ProgressWindow = function () {
+      return {
+        changeHeadline: (text: string) => messages.push(text),
+        addDescription: (text: string) => messages.push(plain(text)),
+        show() {},
+        startCloseTimer() {},
+      };
+    };
+    try {
+      let result = await type(name, "NEW");
+      assert.deepInclude(result, { saved: true, count: 3 });
+      assert.equal(same.getField("extra"), line(name, "NEW"));
+      assert.equal(
+        different.getField("extra"),
+        `${line(name, "NEW")}\n${line(other, "UB")}`,
+      );
+      assert.equal(bare.getField("extra"), line(name, "NEW"));
+      assert.equal(trashed.getField("extra"), line(name, "EEB"));
+      assert.deepEqual(messages, [
+        "Author acronym saved",
+        `NEW saved for 3 items by ${name}`,
+      ]);
+
+      // Clearing removes it from all of them.
+      messages.length = 0;
+      result = await type(name, "");
+      assert.deepInclude(result, { saved: true, count: 3 });
+      assert.equal(same.getField("extra"), "");
+      assert.equal(different.getField("extra"), line(other, "UB"));
+      assert.equal(bare.getField("extra"), "");
+      assert.deepEqual(messages, [
+        "Author acronym saved",
+        `Acronym removed from 3 items by ${name}`,
+      ]);
+    } finally {
+      (Zotero as any).ProgressWindow = progress;
+    }
+    // After clearing, the field suggests initials again.
+    await waitFor(
+      () => field(name).hasAttribute("suggested"),
+      "suggestion after clearing",
+    );
+  });
+
+  it("settles a conflict when Enter is pressed on an unchanged acronym", async function () {
+    const name = freshName("Conflict Settled Board");
+    const item = await createItem([org(name)], line(name, "CSB"));
+    const other = await createItem([org(name)], line(name, "C.S.B."));
+    await dataApi().index.flush();
+    await show(item);
+    const result = await type(name, "CSB");
+    assert.deepInclude(result, { saved: true, count: 1 });
+    assert.equal(other.getField("extra"), line(name, "CSB"));
+    // Without a conflict, Enter on an unchanged acronym does nothing.
+    assert.isFalse((await type(name, "CSB")).saved);
   });
 });

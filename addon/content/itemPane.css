@@ -56,3 +56,14 @@
 .zotacronym-acronym-row editable-text .input::placeholder {
   font-weight: normal;
 }
+
+/*
+ * A suggested acronym is shown as the placeholder of an empty field: in
+ * the section's purple, so it reads as an acronym, but in italics, lighter
+ * and not bold, so it does not look saved.
+ */
+.zotacronym-acronym-row editable-text[suggested] .input::placeholder {
+  color: var(--zotacronym-purple);
+  font-style: italic;
+  opacity: 0.75;
+}
