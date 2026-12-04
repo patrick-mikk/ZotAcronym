@@ -6,7 +6,7 @@ Date: 3 December 2026. Tested on Zotero 10.0.8 for Linux, which bundles citeproc
 
 The planned design works. A prototype of the engine adapter produced correct APA 7 and Chicago 18 output through Zotero's real integration code, the code shared by Word, LibreOffice and Google Docs. The fallback design in the plan was not needed.
 
-All 22 tests pass: 21 feasibility tests plus the plugin's startup test. The feasibility tests live in `test/feasibility/` and run inside Zotero with `npm test`.
+All 22 tests pass: 21 feasibility tests plus the plugin's startup test. The feasibility tests lived in `test/feasibility/`. Phase 2 replaced that prototype with the real engine adapter in `src/engine/`, and its tests moved to `test/engine/`.
 
 ## How it was tested
 

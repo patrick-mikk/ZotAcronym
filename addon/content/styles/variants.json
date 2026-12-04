@@ -1,0 +1,14 @@
+{
+  "introVariable": "zotacronym-intro",
+  "variants": {
+    "http://www.zotero.org/styles/apa": {
+      "file": "apa.csl",
+      "usesIntroducer": true
+    },
+    "http://www.zotero.org/styles/chicago-author-date": {
+      "file": "chicago-author-date.csl",
+      "usesIntroducer": false,
+      "bibliographyForm": "{short} ({long})"
+    }
+  }
+}
