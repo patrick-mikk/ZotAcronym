@@ -12,6 +12,11 @@ import {
 } from "./acronymStore";
 import { generateAcronym } from "./generateAcronym";
 import {
+  knownAcronymsInfo,
+  loadKnownAcronyms,
+  lookupKnownAcronym,
+} from "./knownAcronyms";
+import {
   suggestAcronym,
   type AcronymSuggestion,
   type KnownAcronymLookup,
@@ -33,10 +38,15 @@ export interface DataApi {
     organization: string,
   ): Promise<AcronymSuggestion | undefined>;
   /**
-   * Built-in acronyms used by `suggestAcronym`. None by default. Set it to
-   * plug in a lookup.
+   * The built-in lookup `suggestAcronym` uses. It loads the table of known
+   * acronyms on first use. Tests may replace it.
    */
-  lookupKnownAcronym?: KnownAcronymLookup;
+  knownAcronymLookup?: KnownAcronymLookup;
+  /** Load the built-in table of known acronyms, once. */
+  loadKnownAcronyms: typeof loadKnownAcronyms;
+  /** Known acronym for a name; undefined until the table has loaded. */
+  lookupKnownAcronym: typeof lookupKnownAcronym;
+  knownAcronymsInfo: typeof knownAcronymsInfo;
 }
 
 /** Create the index and start building it without waiting for the build. */
@@ -53,9 +63,15 @@ export function startDataLayer(): DataApi {
     suggestAcronym: (libraryID, organization) =>
       suggestAcronym(libraryID, organization, {
         getLibraryAcronym: (id, name) => index.getAcronym(id, name),
-        lookupKnownAcronym: data.lookupKnownAcronym,
+        lookupKnownAcronym: data.knownAcronymLookup,
       }),
-    lookupKnownAcronym: undefined,
+    knownAcronymLookup: async (organization) => {
+      await loadKnownAcronyms();
+      return lookupKnownAcronym(organization);
+    },
+    loadKnownAcronyms,
+    lookupKnownAcronym,
+    knownAcronymsInfo,
   };
   return data;
 }
