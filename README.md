@@ -62,6 +62,16 @@ An organization author is a creator entered in Zotero's single-field mode (one b
 
 Acronyms are set per item. To copy an acronym to the other items by the same organization, use the settings pane described below.
 
+### Suggested acronyms
+
+For well-known organizations the section can suggest the acronym they actually use, so "United Nations Children's Fund" gives UNICEF and "Centers for Disease Control and Prevention" gives CDC, rather than plain initials. These smart suggestions come from a table of about 4,700 organizations that ships with the plugin. Nothing is looked up online.
+
+The table is built from [Wikidata](https://www.wikidata.org), whose data is free to reuse under [CC0](https://creativecommons.org/publicdomain/zero/1.0/), plus a short list of corrections kept by hand. It covers international and UN bodies, government agencies and departments, central banks, charities and NGOs, professional and medical associations, standards bodies, research institutes and statistical offices. Names match regardless of capitals, accents, punctuation, "&" or "and", and a leading "The". British and American spellings match only when Wikidata lists both.
+
+A suggestion is only a starting point. Check it before you save it.
+
+If an organization is missing or has the wrong acronym, please [open an issue](https://github.com/patrick-mikk/ZotAcronym/issues) with its full name, the acronym it uses, and a link to where it uses it. Fixing the entry on Wikidata helps too, and reaches the plugin the next time the table is rebuilt.
+
 ### Where the acronym is stored
 
 The plugin writes one line per organization into the item's **Extra** field:
@@ -182,12 +192,14 @@ npm test                # runs the tests inside Zotero (use xvfb-run -a npm test
 | `addon/`      | Static plugin files: manifest, bootstrap entry point, default preferences, locale strings, settings pane  |
 | `src/`        | TypeScript source. `data/` reads and writes acronyms, `engine/` changes citations, `ui/` is the interface |
 | `styles-src/` | Pinned official styles and the script that builds the variants in `addon/content/styles/`                 |
+| `scripts/`    | The script that rebuilds the known acronyms table in `addon/content/data/` from Wikidata                  |
 | `test/`       | Tests that run inside Zotero                                                                              |
 | `docs/`       | Plans, design notes, release steps and the manual test plan                                               |
 
 Further reading:
 
 - [Adding a citation style](docs/ADDING_A_STYLE.md)
+- [Updating the known acronyms table](docs/KNOWN_ACRONYMS.md)
 - [Releasing](docs/RELEASING.md)
 - [Manual test plan](docs/MANUAL_TESTS.md)
 - [Plugin build plan](docs/PLUGIN_PLAN.md)
@@ -199,3 +211,5 @@ Further reading:
 The plugin is licensed under the [GNU Affero General Public License v3.0 or later](LICENSE), the same licence as Zotero and the plugin template.
 
 The style variants in `addon/content/styles/` are adaptations of the official APA and Chicago styles from the [CSL style repository](https://github.com/citation-style-language/styles). Like the originals, they are licensed under [Creative Commons Attribution-ShareAlike 3.0](https://creativecommons.org/licenses/by-sa/3.0/), and each keeps its original authors and licence notice. They use an extension of Zotero's citation engine, so they are not standard CSL and are not meant to be installed as ordinary styles. See [styles-src/README.md](styles-src/README.md).
+
+The known acronyms table in `addon/content/data/known-acronyms.json` is drawn from [Wikidata](https://www.wikidata.org), which is available under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Thanks to the Wikidata community for it.
