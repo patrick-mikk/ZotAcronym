@@ -1,6 +1,16 @@
 import { startDataLayer, stopDataLayer } from "./data";
 import { startEngine, stopEngine } from "./engine";
+import {
+  startDocPrefsCheckbox,
+  stopDocPrefsCheckbox,
+} from "./ui/docPrefsCheckbox";
 import { registerPrefsPane, unregisterPrefsPane } from "./ui/prefsPane";
+import {
+  onLibraryUiWindowLoad,
+  onPrefsEvent,
+  startLibraryUi,
+  stopLibraryUi,
+} from "./ui/libraryUi";
 import { initLocale } from "./utils/locale";
 import { createZToolkit } from "./utils/ztoolkit";
 
@@ -29,6 +39,9 @@ async function onStartup() {
   addon.api.engine = await startEngine();
 
   await registerPrefsPane();
+  startLibraryUi();
+
+  startDocPrefsCheckbox();
 
   await Promise.all(
     Zotero.getMainWindows().map((win) => onMainWindowLoad(win)),
@@ -39,9 +52,10 @@ async function onStartup() {
   addon.data.initialized = true;
 }
 
-async function onMainWindowLoad(_win: _ZoteroTypes.MainWindow): Promise<void> {
+async function onMainWindowLoad(win: _ZoteroTypes.MainWindow): Promise<void> {
   // Create ztoolkit for every window
   addon.data.ztoolkit = createZToolkit();
+  onLibraryUiWindowLoad(win);
 }
 
 async function onMainWindowUnload(_win: Window): Promise<void> {
@@ -54,6 +68,8 @@ function onShutdown(): void {
   stopDataLayer(addon.api.data);
   delete addon.api.data;
   unregisterPrefsPane();
+  stopDocPrefsCheckbox();
+  stopLibraryUi();
   ztoolkit.unregisterAll();
   addon.data.alive = false;
   // @ts-expect-error - Plugin instance is not typed
@@ -65,4 +81,5 @@ export default {
   onShutdown,
   onMainWindowLoad,
   onMainWindowUnload,
+  onPrefsEvent,
 };

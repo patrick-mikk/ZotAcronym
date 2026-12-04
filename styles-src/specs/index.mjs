@@ -1,5 +1,7 @@
 import apa from "./apa.mjs";
 import chicagoAuthorDate from "./chicago-author-date.mjs";
+import chicagoNotesBibliography from "./chicago-notes-bibliography.mjs";
+import chicagoShortenedNotesBibliography from "./chicago-shortened-notes-bibliography.mjs";
 
 /**
  * Every style the plugin ships a variant for. Adding a style means adding
@@ -7,4 +9,9 @@ import chicagoAuthorDate from "./chicago-author-date.mjs";
  *
  * @type {import("../lib/patch.mjs").StyleSpec[]}
  */
-export const SPECS = [apa, chicagoAuthorDate];
+export const SPECS = [
+  apa,
+  chicagoAuthorDate,
+  chicagoNotesBibliography,
+  chicagoShortenedNotesBibliography,
+];

@@ -1,6 +1,6 @@
 # ZotAcronym plugin build plan
 
-Status: 4 December 2026. Phases 0 to 2 are done: the data layer, the generated style variants for APA 7 and Chicago author-date, and the engine adapter are built and tested inside Zotero. See [PHASE0_RESULTS.md](PHASE0_RESULTS.md) for the feasibility results. Phases 3 (interface) and 4 (Chicago notes) are in progress. Nothing has been checked by hand in Microsoft Word or Google Docs yet.
+Status: 4 December 2026. Phases 0 to 2 are done: the data layer, the generated style variants for APA 7 and Chicago author-date, and the engine adapter are built and tested inside Zotero. See [PHASE0_RESULTS.md](PHASE0_RESULTS.md) for the feasibility results. Phases 3 (interface) and 4 (Chicago 18, including the two notes styles) are built and tested the same way. The notes behaviour is still a proposal awaiting confirmation. Nothing has been checked by hand in Microsoft Word or Google Docs yet, and the interface has only been viewed on Linux.
 
 ## 1. Goal
 
