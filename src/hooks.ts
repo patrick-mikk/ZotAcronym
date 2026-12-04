@@ -1,4 +1,8 @@
 import { startDataLayer, stopDataLayer } from "./data";
+import {
+  startDocPrefsCheckbox,
+  stopDocPrefsCheckbox,
+} from "./ui/docPrefsCheckbox";
 import { registerPrefsPane, unregisterPrefsPane } from "./ui/prefsPane";
 import { initLocale } from "./utils/locale";
 import { createZToolkit } from "./utils/ztoolkit";
@@ -25,6 +29,8 @@ async function onStartup() {
 
   await registerPrefsPane();
 
+  startDocPrefsCheckbox();
+
   await Promise.all(
     Zotero.getMainWindows().map((win) => onMainWindowLoad(win)),
   );
@@ -47,6 +53,7 @@ function onShutdown(): void {
   stopDataLayer(addon.api.data);
   delete addon.api.data;
   unregisterPrefsPane();
+  stopDocPrefsCheckbox();
   ztoolkit.unregisterAll();
   addon.data.alive = false;
   // @ts-expect-error - Plugin instance is not typed

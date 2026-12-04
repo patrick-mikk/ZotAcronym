@@ -3,6 +3,9 @@
 /* eslint-disable */
 // @ts-nocheck
 export type FluentMessageId =
+  | 'docprefs-acronyms'
+  | 'docprefs-acronyms-description'
+  | 'docprefs-acronyms-unavailable'
   | 'pref-default-enabled'
   | 'pref-default-enabled-description'
   | 'pref-documents-title'
