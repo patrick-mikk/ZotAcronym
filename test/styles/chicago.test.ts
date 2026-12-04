@@ -156,10 +156,10 @@ describe("Chicago 18 variants", function () {
       );
       assert.deepEqual(bibliography(engine), [
         `WHO (${WHO}). 2022. “Fact Sheet.” ${WHO}. https://example.org/a.`,
-        // Known limit: a hand-made upstream key next to the plugin's key.
-        // Only happens when Extra sets a short site title; see
-        // styles-src/specs/chicago-author-date.mjs.
-        `WHO (${WHO}) (${WHO}). 2023. “Fact Sheet Two.” https://example.org/b.`,
+        // A short site title set in Extra would make upstream add its own
+        // key; the plugin's key replaces it and the site name stays in the
+        // source. See styles-src/specs/chicago-author-date.mjs.
+        `WHO (${WHO}). 2023. “Fact Sheet Two.” ${WHO}. https://example.org/b.`,
         // Organizations without an acronym keep upstream's key.
         "World Bank (World Bank Open Data). 2022. “Bank Page.” https://example.org/d.",
       ]);

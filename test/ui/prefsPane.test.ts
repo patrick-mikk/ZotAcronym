@@ -224,6 +224,87 @@ describe("settings pane", function () {
       );
     });
 
+    it("is usable from the keyboard, with accessible names", async function () {
+      await createItem(ORG, line(ORG, "PO"));
+      await createItem(ORG);
+      const section = await openPane();
+      const doc = win!.document;
+      await section.refresh();
+      const service = (Components.classes as any)[
+        "@mozilla.org/accessibilityService;1"
+      ].getService(Components.interfaces.nsIAccessibilityService);
+      const accessible = (element: Element) =>
+        waitFor(() => service.getAccessibleFor(element), "accessible object");
+
+      // The default-for-new-documents checkbox.
+      const checkbox = doc.getElementById(`${ROOT_ID}-default-enabled`)!;
+      const checkboxInfo = await accessible(checkbox);
+      assert.equal(
+        checkboxInfo.name,
+        "Use acronyms for organization authors in new documents",
+      );
+      await waitFor(() => checkboxInfo.description, "checkbox description");
+      assert.include(checkboxInfo.description, "document preferences");
+
+      // The table: a focusable grid with a name and a description.
+      const grid = doc.getElementById(
+        `${config.addonRef}-organizations-table`,
+      )!;
+      assert.equal(grid.getAttribute("role"), "grid");
+      assert.equal(grid.getAttribute("tabindex"), "0");
+      const gridInfo = await accessible(grid);
+      assert.equal(gridInfo.name, "Organizations with acronyms");
+      await waitFor(() => gridInfo.description, "grid description");
+      assert.include(
+        gridInfo.description,
+        "Organizations that have an acronym",
+      );
+
+      // Home and the arrow keys move the selection, which updates the
+      // button.
+      (grid as any).focus();
+      const button = doc.getElementById(`${ROOT_ID}-apply`) as any;
+      const rows = section.state!.organizations;
+      assert.isAtLeast(rows.length, 2);
+      const selected = () => (section as any).selected as string | null;
+      const press = (key: string) =>
+        grid.dispatchEvent(
+          new (win as any).KeyboardEvent("keydown", { key, bubbles: true }),
+        );
+      press("Home");
+      await waitFor(
+        () => selected() === rows[0].organization,
+        `Home selects the first row (selected: ${selected()})`,
+      );
+      press("ArrowDown");
+      await waitFor(
+        () => selected() === rows[1].organization,
+        `ArrowDown selects the second row (selected: ${selected()})`,
+      );
+      await waitFor(
+        () => button.getAttribute("data-l10n-id")?.endsWith("library-apply"),
+        "the button names the selected organization's acronym",
+      );
+      await doc.l10n!.translateFragment(button);
+      assert.include(
+        button.label,
+        rows[1].itemsWithoutAcronym ? `“${rows[1].acronym}”` : "All items",
+      );
+
+      // Tab goes from the table to the button, once it is enabled.
+      section.selectOrganization(ORG);
+      await waitFor(
+        () => button.getAttribute("disabled") !== "true",
+        "enabled apply button",
+      );
+      const fm = Services.focus;
+      const next = fm.moveFocus(win!, grid, fm.MOVEFOCUS_FORWARD, 0);
+      assert.strictEqual(next, button);
+      const buttonInfo = await accessible(button);
+      assert.equal(service.getStringRole(buttonInfo.role), "pushbutton");
+      assert.equal(buttonInfo.name, button.label);
+    });
+
     it("keeps the default-for-new-documents checkbox", async function () {
       await openPane();
       const checkbox = win!.document.getElementById(
