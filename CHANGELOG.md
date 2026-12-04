@@ -16,7 +16,7 @@ First public version, released first as a beta for testing.
 - Chicago author-date: the acronym in every citation, and "WHO (World Health Organization)" in the reference list, filed under the acronym.
 - Chicago notes styles: the full name with the acronym in the first note that cites the organization, and the acronym in later notes. The bibliography keeps full names. This is a convention chosen by the plugin.
 - "Use acronyms for organization authors" checkbox in Document Preferences, under Advanced Options, saved in each document. It is greyed out for styles without a variant.
-- "Author acronym" row in the item pane, under the authors, for items with an organization author. Acronyms are stored as an `Author Acronym: Organization = ACRONYM` line in the Extra field.
+- "Author Acronyms" section in the item pane for items with an organization author. It lists each organization author by name with its own acronym field, so it is clear which author an acronym belongs to. Acronyms are stored as an `Author Acronym: Organization = ACRONYM` line in the Extra field.
 - Settings pane with the default for new documents, a table of the organizations with acronyms in My Library, an action that adds an organization's acronym to its items without one, and a list of conflicting acronyms.
 - Documents keep the standard style, so co-authors without the plugin see full names and nothing breaks.
 - If the plugin's code fails while formatting, Zotero's normal output is used instead.

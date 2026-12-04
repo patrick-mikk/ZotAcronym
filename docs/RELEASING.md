@@ -82,4 +82,4 @@ If the workflow fails while the GitHub release is still a draft, fix the cause a
 
 ## Icons
 
-`addon/content/icons/icon.svg` is the source of `icon-48.png` and `icon-96.png`, which the manifest uses. After changing the SVG, render both PNGs again at their size, for example with `rsvg-convert -w 48 -h 48 icon.svg -o icon-48.png`. `pane.svg` is the single-colour icon for the settings sidebar. It uses `context-fill`, so Zotero draws it in the sidebar's text colour in light mode, dark mode and when selected.
+`addon/content/icons/icon.svg` is the source of `icon-48.png` and `icon-96.png`, which the manifest uses. After changing the SVG, render both PNGs again at their size, for example with `rsvg-convert -w 48 -h 48 icon.svg -o icon-48.png`. `pane.svg` is the single-colour icon for the settings sidebar and the item pane's side bar, and `pane16.svg` is the same drawing at 16 pixels for the Author Acronyms section header. Change both together. It uses `context-fill`, so Zotero draws it in the sidebar's text colour in light mode, dark mode and when selected.
