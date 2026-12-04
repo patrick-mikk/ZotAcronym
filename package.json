@@ -1,7 +1,7 @@
 {
   "name": "zotacronym",
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.1.0-beta.1",
   "description": "Cites organization authors by their acronym, such as WHO for World Health Organization, in Word, LibreOffice and Google Docs, following each citation style's own rules.",
   "config": {
     "addonName": "ZotAcronym",
