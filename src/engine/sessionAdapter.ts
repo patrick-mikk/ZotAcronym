@@ -244,8 +244,10 @@ function prepareUpdate(session: any, state: EngineState): void {
   const organizationsOf = (id: string) =>
     itemOrganizations(document.cslItem(id));
   const introducers = variant.usesIntroducer
-    ? findIntroducers(document.citations, (id) =>
-        organizationsOf(id).filter((name) => acronyms.has(name)),
+    ? findIntroducers(
+        document.citations,
+        (id) => organizationsOf(id).filter((name) => acronyms.has(name)),
+        variant.introducerScope,
       )
     : new Set<string>();
 

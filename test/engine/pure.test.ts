@@ -31,6 +31,19 @@ describe("engine logic", function () {
     };
     const of = (id: string) => organizations[id];
 
+    it("flags only the first work in first-item scope", function () {
+      const found = findIntroducers(
+        [
+          ["who1", "who2", "joint"],
+          ["who3", "cdc"],
+        ],
+        of,
+        "first-item",
+      );
+      // who1 introduces WHO, joint introduces CDC; nothing is left for later.
+      assert.sameMembers([...found], ["who1", "joint"]);
+    });
+
     it("returns nothing for an empty document", function () {
       assert.equal(findIntroducers([], of).size, 0);
     });

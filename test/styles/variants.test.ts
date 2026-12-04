@@ -65,10 +65,12 @@ describe("style variants", function () {
       [CHICAGO_NOTES]: {
         file: "chicago-notes-bibliography.csl",
         usesIntroducer: true,
+        introducerScope: "first-item",
       },
       [CHICAGO_SHORTENED_NOTES]: {
         file: "chicago-shortened-notes-bibliography.csl",
         usesIntroducer: true,
+        introducerScope: "first-item",
       },
     });
   });

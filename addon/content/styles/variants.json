@@ -12,11 +12,13 @@
     },
     "http://www.zotero.org/styles/chicago-notes-bibliography": {
       "file": "chicago-notes-bibliography.csl",
-      "usesIntroducer": true
+      "usesIntroducer": true,
+      "introducerScope": "first-item"
     },
     "http://www.zotero.org/styles/chicago-shortened-notes-bibliography": {
       "file": "chicago-shortened-notes-bibliography.csl",
-      "usesIntroducer": true
+      "usesIntroducer": true,
+      "introducerScope": "first-item"
     }
   }
 }

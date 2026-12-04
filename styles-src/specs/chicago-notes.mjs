@@ -14,6 +14,12 @@ import { SHORT, longThenShort } from "./institution.mjs";
  * insert `NOTE_LATER` after the names, as Chicago author-date does.
  */
 
+/**
+ * A note prints each work separately, so only the first work by the
+ * organization in the introducing note gets the long form.
+ */
+export const NOTE_INTRODUCER_SCOPE = "first-item";
+
 /** Organization in the note that introduces it. */
 export const NOTE_INTRO = longThenShort("(", ")");
 
