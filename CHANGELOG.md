@@ -6,7 +6,8 @@ All notable changes to ZotAcronym are listed here. The format follows [Keep a Ch
 
 ### Added
 
-- Suggested acronyms in the Author Acronyms section. When an organization has no acronym on the item, its empty field shows a suggestion in lighter italics: the acronym the organization already has elsewhere in the library, or else the initials of its name without joining words such as "of", "and" or "de". Press Enter in the field to use it. Nothing is saved until you do. Screen readers announce the suggestion as the field's description.
+- A built-in table of about 4,700 organizations and the acronyms they use, for smart suggestions in the item pane. For example, "United Nations Children's Fund" gives UNICEF and "Organisation for Economic Co-operation and Development" gives OECD. The table comes from Wikidata (CC0) with a few corrections by hand and ships with the plugin, so no lookup goes online.
+- Suggested acronyms in the Author Acronyms section. When an organization has no acronym on the item, its empty field shows a suggestion in grey italics: the acronym the organization already has elsewhere in the library, then a known acronym from the built-in table, or else the initials of its name without joining words such as "of", "and" or "de". Press Enter in the field to use it. Nothing is saved until you do. Screen readers announce the suggestion as the field's description.
 
 ### Changed
 
