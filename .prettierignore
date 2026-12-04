@@ -5,3 +5,6 @@ node_modules
 package-lock.json
 yarn.lock
 pnpm-lock.yaml
+# Pinned upstream styles and generated variants must stay byte-exact
+styles-src/upstream
+addon/content/styles

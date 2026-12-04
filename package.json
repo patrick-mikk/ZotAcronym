@@ -26,6 +26,9 @@
     "lint:check": "prettier --check . && eslint .",
     "lint:fix": "prettier --write . && eslint . --fix",
     "release": "zotero-plugin release",
+    "styles:build": "node styles-src/patch-styles.mjs",
+    "styles:check": "node styles-src/patch-styles.mjs --check",
+    "styles:update": "node styles-src/update-upstream.mjs",
     "test": "zotero-plugin test",
     "update-deps": "npm update --save"
   },
@@ -36,6 +39,7 @@
     "@types/chai": "^5.2.3",
     "@types/mocha": "^10.0.10",
     "@types/node": "^26.6.6",
+    "@xmldom/xmldom": "^0.9.12",
     "@zotero-plugin/eslint-config": "^0.6.10",
     "chai": "^6.3.0",
     "eslint": "^10.15.0",
