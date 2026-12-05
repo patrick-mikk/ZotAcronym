@@ -11,6 +11,8 @@ The official file goes in `styles-src/upstream/`, unmodified. All upstream files
 
 If the update also moves the existing styles to a newer commit, check their diffs and tests too.
 
+A style that is not in the CSL style repository yet can still be added. Put the file in `styles-src/upstream/` yourself, after checking that it is valid CSL (Zotero refuses to install a style that fails validation). Then add an entry to `SOURCE.json` with its `sha256` and a `source` that says where it came from. The variant's header comment names that source instead of the commit, and `styles:update` leaves the file alone. `surveillance-and-society-colon.csl` is added this way. When the style reaches the repository, remove its `source` entry and run `styles:update` so it is fetched like the others.
+
 ## 2. Find the author macros
 
 Open the upstream file and find the macros that print authors:

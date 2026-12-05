@@ -265,9 +265,13 @@ function introBranches(xml, doc, macro, names, patch, styleFile) {
  * @param {{ repository: string, commit: string }} source
  */
 export function headerComment(spec, source) {
+  // A style that is not in the official repository records its own source.
+  const origin =
+    source.files?.[spec.upstream]?.source ??
+    `${source.repository} at commit ${source.commit}`;
   return (
     `<!-- Generated ZotAcronym variant of ${spec.upstream} from ` +
-    `${source.repository} at commit ${source.commit}. ` +
+    `${origin}. ` +
     `It uses the citeproc-js <institution> extension and is not valid ` +
     `standard CSL: do not submit it to the official style repository. ` +
     `Do not edit by hand: change its spec in styles-src/specs/ and run ` +

@@ -15,6 +15,10 @@
     },
     "chicago-shortened-notes-bibliography.csl": {
       "sha256": "bb6e16b492930fab11581c5407a98fd5a203010944ccb3854e61734f3d27bd4c"
+    },
+    "surveillance-and-society-colon.csl": {
+      "sha256": "477642e6045aba783e3f73211a927f83c010a5dfcd1f0f4966b490f00d123c06",
+      "source": "a copy of the Surveillance & Society style (a Style Variant Builder variant of Chicago author-date, not yet in the official repository) with its duplicate <summary> removed"
     }
   }
 }

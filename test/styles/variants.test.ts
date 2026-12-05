@@ -6,6 +6,7 @@ import {
   CHICAGO_NOTES,
   CHICAGO_SHORTENED_NOTES,
   cite,
+  SURVEILLANCE_AND_SOCIETY,
   createItem,
   Manifest,
   organization,
@@ -72,6 +73,12 @@ describe("style variants", function () {
         file: "chicago-shortened-notes-bibliography.csl",
         usesIntroducer: true,
         introducerScope: "first-item",
+      },
+      [SURVEILLANCE_AND_SOCIETY]: {
+        file: "surveillance-and-society-colon.csl",
+        usesIntroducer: false,
+        bibliographyForm: "{short} ({long})",
+        webpageKeyVariable: "container-title-short",
       },
     });
   });

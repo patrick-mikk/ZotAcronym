@@ -20,6 +20,12 @@
       "file": "chicago-shortened-notes-bibliography.csl",
       "usesIntroducer": true,
       "introducerScope": "first-item"
+    },
+    "http://www.zotero.org/styles/surveillance-and-society-colon": {
+      "file": "surveillance-and-society-colon.csl",
+      "usesIntroducer": false,
+      "bibliographyForm": "{short} ({long})",
+      "webpageKeyVariable": "container-title-short"
     }
   }
 }
