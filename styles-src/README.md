@@ -2,7 +2,7 @@
 
 This folder holds what the plugin's citation style variants are built from.
 
-- `upstream/` has unmodified copies of official styles from the [CSL style repository](https://github.com/citation-style-language/styles), all fetched at the one commit recorded in `upstream/SOURCE.json` together with a checksum of each file.
+- `upstream/` has unmodified copies of official styles from the [CSL style repository](https://github.com/citation-style-language/styles), all fetched at the one commit recorded in `upstream/SOURCE.json` together with a checksum of each file. A style that is not in that repository yet, such as `surveillance-and-society-colon.csl`, has a `source` entry in `SOURCE.json` that says where its copy came from. `styles:update` keeps such copies as they are.
 - `specs/` has one patch spec per style. A spec names the macros to change and how.
 - `patch-styles.mjs` applies the specs and writes the variants and their manifest, `variants.json`, to `addon/content/styles/`.
 - `update-upstream.mjs` fetches newer upstream copies.

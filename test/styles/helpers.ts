@@ -19,6 +19,8 @@ export const CHICAGO_NOTES =
   "http://www.zotero.org/styles/chicago-notes-bibliography";
 export const CHICAGO_SHORTENED_NOTES =
   "http://www.zotero.org/styles/chicago-shortened-notes-bibliography";
+export const SURVEILLANCE_AND_SOCIETY =
+  "http://www.zotero.org/styles/surveillance-and-society-colon";
 
 export const WHO = "World Health Organization";
 export const CDC = "Centers for Disease Control and Prevention";

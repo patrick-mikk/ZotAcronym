@@ -108,14 +108,17 @@ Open **Edit > Settings** (on macOS, **Zotero > Settings**) and choose **ZotAcron
 
 ## Supported styles
 
-| Style                                                   | Citations                                                                                            | Reference list or bibliography                                   |
-| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| APA Style 7th edition                                   | "(World Health Organization [WHO], 2020)" the first time, "(WHO, 2020)" after that                   | Full name                                                        |
-| Chicago 18th edition (author-date)                      | "(WHO 2020)" every time                                                                              | "WHO (World Health Organization). 2020." filed under the acronym |
-| Chicago 18th edition (notes and bibliography)           | "World Health Organization (WHO), Global Report on Health (2020)." in the first note, "WHO" after it | Full name                                                        |
-| Chicago 18th edition (shortened notes and bibliography) | "World Health Organization (WHO), Global Report on Health." in the first note, "WHO" after it        | Full name                                                        |
+| Style                                                            | Citations                                                                                            | Reference list or bibliography                                   |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| APA Style 7th edition                                            | "(World Health Organization [WHO], 2020)" the first time, "(WHO, 2020)" after that                   | Full name                                                        |
+| Chicago 18th edition (author-date)                               | "(WHO 2020)" every time                                                                              | "WHO (World Health Organization). 2020." filed under the acronym |
+| Chicago 18th edition (notes and bibliography)                    | "World Health Organization (WHO), Global Report on Health (2020)." in the first note, "WHO" after it | Full name                                                        |
+| Chicago 18th edition (shortened notes and bibliography)          | "World Health Organization (WHO), Global Report on Health." in the first note, "WHO" after it        | Full name                                                        |
+| Surveillance & Society (Chicago author-date, colon before pages) | "(WHO 2020)" every time, "(WHO 2020: 200)" with a page                                               | "WHO (World Health Organization). 2020." filed under the acronym |
 
 Organizations without an acronym, and people, are cited exactly as before. With the checkbox off, or with any other style, Zotero's normal output is used.
+
+The Surveillance & Society style is not in Zotero's style repository yet. To use it, install its file in Zotero with the + button under Settings > Cite > Styles. The plugin recognizes it by its style ID, `http://www.zotero.org/styles/surveillance-and-society-colon`.
 
 In APA the full name is spelled out once per organization, not once per work. If the first citation of WHO cites two WHO reports together, it reads "(World Health Organization [WHO], 2020, 2021)", and every later WHO citation uses "WHO". If you later insert a citation earlier in the document, the introduction moves there.
 
@@ -165,7 +168,7 @@ This is a pre-release. Please keep a backup of important documents and report an
 
 What has been checked:
 
-- The automated tests run inside Zotero 10 and have also been run in the current Zotero beta. They cover the acronym data, the citation output for all four styles in both of Zotero's output formats (the one Word and LibreOffice use and the one Google Docs uses), the Document Preferences checkbox, the item pane section and the settings pane.
+- The automated tests run inside Zotero 10 and have also been run in the current Zotero beta. They cover the acronym data, the citation output for the four APA and Chicago styles in both of Zotero's output formats (the one Word and LibreOffice use and the one Google Docs uses), the Surveillance & Society style in plain text, the Document Preferences checkbox, the item pane section and the settings pane.
 - The interface has been viewed in light and dark mode, on Linux only.
 
 What has not been checked yet:
@@ -213,6 +216,6 @@ Further reading:
 
 The plugin is licensed under the [GNU Affero General Public License v3.0 or later](LICENSE), the same licence as Zotero and the plugin template.
 
-The style variants in `addon/content/styles/` are adaptations of the official APA and Chicago styles from the [CSL style repository](https://github.com/citation-style-language/styles). Like the originals, they are licensed under [Creative Commons Attribution-ShareAlike 3.0](https://creativecommons.org/licenses/by-sa/3.0/), and each keeps its original authors and licence notice. They use an extension of Zotero's citation engine, so they are not standard CSL and are not meant to be installed as ordinary styles. See [styles-src/README.md](styles-src/README.md).
+The style variants in `addon/content/styles/` are adaptations of the official APA and Chicago styles from the [CSL style repository](https://github.com/citation-style-language/styles), and of the Surveillance & Society style, a variant of Chicago author-date that is not in that repository yet. Like the originals, they are licensed under [Creative Commons Attribution-ShareAlike 3.0](https://creativecommons.org/licenses/by-sa/3.0/), and each keeps its original authors and licence notice. They use an extension of Zotero's citation engine, so they are not standard CSL and are not meant to be installed as ordinary styles. See [styles-src/README.md](styles-src/README.md).
 
 The known acronyms table in `addon/content/data/known-acronyms.json` is drawn from [Wikidata](https://www.wikidata.org), which is available under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Thanks to the Wikidata community for it.

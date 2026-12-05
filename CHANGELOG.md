@@ -12,6 +12,7 @@ First public version, released first as a beta for testing.
 
 - Acronyms for organization authors in Word, LibreOffice and Google Docs citations, through Zotero's own word processor integration.
 - Style variants for APA 7th edition and for Chicago 18th edition author-date, notes and bibliography, and shortened notes and bibliography.
+- A style variant for Surveillance & Society (Chicago author-date with a colon before page numbers). It gives the same acronym output as Chicago author-date, for example "(WHO 2020: 200)". The style is not in Zotero's style repository yet, so it has to be installed from its file.
 - APA 7: the full name with the acronym in brackets at the first citation of each organization, for example "(World Health Organization [WHO], 2020)", and the acronym after that.
 - Chicago author-date: the acronym in every citation, and "WHO (World Health Organization)" in the reference list, filed under the acronym.
 - Chicago notes styles: the full name with the acronym in the first note that cites the organization, and the acronym in later notes. The bibliography keeps full names. This is a convention chosen by the plugin.

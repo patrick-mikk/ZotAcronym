@@ -40,7 +40,7 @@ Work on an up-to-date `main` with a clean working tree.
    unzip -p .scaffold/build/zotacronym.xpi manifest.json
    ```
 
-   It should hold `bootstrap.js`, `manifest.json`, `prefs.js`, `content/scripts/zotacronym.js`, `content/preferences.xhtml`, `content/preferences.css`, the four `.csl` files and `variants.json` in `content/styles/`, the icons in `content/icons/` and the three `zotacronym-*.ftl` files in `locale/en-US/`. No tests and no source maps. Check that the manifest shows the right name, description, version and Zotero range.
+   It should hold `bootstrap.js`, `manifest.json`, `prefs.js`, `content/scripts/zotacronym.js`, `content/preferences.xhtml`, `content/preferences.css`, the five `.csl` files and `variants.json` in `content/styles/`, the icons in `content/icons/` and the three `zotacronym-*.ftl` files in `locale/en-US/`. No tests and no source maps. Check that the manifest shows the right name, description, version and Zotero range.
 
 4. Check the Zotero range. `strict_max_version` in `addon/manifest.json` should not be higher than the newest Zotero version the tests have passed on. Raise it only after the tests pass on the new version.
 5. Do the manual tests in [MANUAL_TESTS.md](MANUAL_TESTS.md) with the built xpi, and fill in its results table. Anything that fails either gets fixed or goes into the known limits in `README.md` and `CHANGELOG.md`.

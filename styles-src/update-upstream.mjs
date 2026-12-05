@@ -8,7 +8,7 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { build, sha256, UPSTREAM_DIR } from "./patch-styles.mjs";
 import { SPECS } from "./specs/index.mjs";
@@ -49,10 +49,19 @@ const download = (url) =>
 try {
   const commit = resolveCommit(process.argv[2]);
   console.log(`Fetching upstream styles at ${commit}`);
-  /** @type {Record<string, { sha256: string }>} */
+  // Styles that are not in the official repository record their own
+  // `source` in SOURCE.json. They are kept as they are, not fetched.
+  const previous = JSON.parse(
+    readFileSync(join(UPSTREAM_DIR, "SOURCE.json"), "utf8"),
+  ).files;
+  /** @type {Record<string, { sha256: string, source?: string }>} */
   const files = {};
   const contents = new Map();
   for (const file of [...new Set(SPECS.map((spec) => spec.upstream))].sort()) {
+    if (previous?.[file]?.source) {
+      files[file] = previous[file];
+      continue;
+    }
     const content = download(`${RAW}/${commit}/${file}`);
     contents.set(file, content);
     files[file] = { sha256: sha256(content) };
